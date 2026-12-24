@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý vận hành REGEN 6C</title>
+<style>
+:root{--bg:#edf1f2;--panel:#fff;--ink:#17262d;--mut:#55676f;--line:#cbd5d9;--acc:#0b5a6b;--acc2:#e2eff2;--warn:#9a4a00;--warnbg:#fdf0df;--bad:#ab2219;--badbg:#fbe7e5;--ok:#23703a;--okbg:#e4f3e8;--oil:#d98a00;--air:#1b86c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margin:0 0 8px}p{margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:#08454f}button.link{border:0;background:none;padding:2px 4px;color:var(--acc);text-decoration:underline}
+button.danger{color:var(--bad)}
+:focus-visible{outline:3px solid #f0a92e;outline-offset:1px}
+input,select,textarea{border:1px solid #9fb0b7;border-radius:6px;padding:7px 9px;background:#fff;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px;flex:none}
+label{display:block;font-size:13px;color:var(--mut)}label>input,label>select,label>textarea{display:block;margin-top:3px;color:var(--ink);font-size:15px}
+label.chk{display:flex;gap:9px;align-items:center;color:var(--ink);font-size:15px}label.chk input{margin:0}
+header{background:#12343e;color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0;font-weight:600}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe0e5;padding:7px 12px}
+nav button[aria-selected=true]{background:#fff;color:#12343e;font-weight:600}
+#ses{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+#ses button{padding:5px 11px;color:var(--ink)}#ses select{width:auto;padding:5px 8px;color:var(--ink)}
+main{max-width:1500px;margin:0 auto;padding:18px}
+[hidden]{display:none!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.mut{color:var(--mut);font-size:13.5px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.seg{display:inline-flex;border:1px solid #9fb0b7;border-radius:6px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
+.scroll{overflow-x:auto}
+svg.d{display:block;width:100%;min-width:760px;height:auto}
+svg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink)}
+.pipe{fill:none;stroke:#93a5ad;stroke-width:5;stroke-linejoin:round}
+.pipe.oil{stroke:var(--oil);stroke-dasharray:14 7;animation:f 1s linear infinite}
+.pipe.air{stroke:var(--air);stroke-dasharray:14 7;animation:f 1s linear infinite}
+@keyframes f{to{stroke-dashoffset:-21}}
+@media(prefers-reduced-motion:reduce){.pipe.oil,.pipe.air{animation:none}}
+.dev{cursor:pointer;outline:none}
+.dev .s{fill:#fff;stroke:#17353f;stroke-width:2}.dev .vm{fill:#5a6d75}.dev .ev{fill:#0b7288}
+.dev .hit{fill:transparent;stroke:none}
+.dev:hover .hit,.dev:focus-visible .hit{fill:rgba(240,169,46,.28);stroke:#f0a92e}
+.dev.sel .hit{fill:rgba(240,169,46,.35);stroke:#b87400;stroke-width:2}
+.dev text{font-size:13px;font-weight:600}.small{font-size:11.5px!important;font-weight:400!important}
+#tip{position:fixed;z-index:50;max-width:320px;background:#12343e;color:#fff;border-radius:7px;padding:9px 12px;font-size:13.5px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#tip b{display:block;font-size:14.5px}
+#info{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+dl{margin:0}dt{font-size:12.5px;color:var(--mut);margin-top:10px}dd{margin:1px 0 0}
+dd ul,.fx ul,.fx ol{margin:2px 0;padding-left:19px}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:1px 7px;background:var(--acc2);color:#0a4350;white-space:nowrap}
+.tag.w{background:var(--warnbg);color:var(--warn)}.tag.b{background:var(--badbg);color:var(--bad)}.tag.o{background:var(--okbg);color:var(--ok)}
+.note{background:var(--warnbg);color:#6b3400;border-radius:6px;padding:9px 11px;margin:10px 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{padding:3px 9px;font-size:13.5px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.bad{color:var(--bad);font-weight:600}tr.miss td{color:var(--mut)}
+details.fx{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.fx summary{cursor:pointer;padding:11px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fx summary b{flex:1 1 260px}.fx .in{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.fx h4{margin:8px 0 2px;font-size:13.5px;color:var(--mut)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.wide{grid-column:1/-1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.stack>*+*{margin-top:14px}
+body.lock nav,body.lock #ses,body.lock main{display:none!important}
+#acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}#acct button{padding:5px 11px;color:var(--ink)}
+body.lock #acct{margin-left:auto}
+#pname{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.att{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.att>span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:2px 4px 2px 8px;background:#fff;max-width:100%}
+.att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+#vw{width:min(1100px,96vw);height:92vh;max-width:none;max-height:none;border:0;border-radius:9px;padding:12px}#vw::backdrop{background:rgba(10,25,30,.65)}#vw[open]{display:flex;flex-direction:column;gap:10px}
+#vw .bar{margin:0}#vw .bd{flex:1;min-height:0;overflow:auto;text-align:center;background:var(--bg)}#vw img{max-width:100%}#vw iframe{width:100%;height:100%;border:0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;margin:12px 0}
+.ch{margin:0;break-inside:avoid;min-width:0}.ch figcaption{font-weight:600;font-size:14px}.ch svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.ch text{font-size:12px;fill:var(--mut)}.ch .g{stroke:#e1e7e9}.ch .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.ch .pt{fill:var(--acc);stroke:#fff;stroke-width:2}.ch .bd{fill:var(--bad);stroke:#fff;stroke-width:2}.ch .lm{stroke:var(--warn);stroke-dasharray:6 4}.ch .lt{fill:var(--warn)}.ch .cx{stroke:var(--mut)}
+#rp h3{margin:22px 0 8px}#rp h3:first-of-type{margin-top:14px}#rp .kv td:first-child{color:var(--mut);width:210px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0}.kp div{border-top:3px solid var(--acc);padding-top:6px;font-size:13.5px;color:var(--mut)}.kp b{display:block;font-size:21px;font-weight:600;color:var(--ink)}
+.sign{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:30px;min-height:120px;break-inside:avoid}.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.ph figure{margin:0;break-inside:avoid}.ph img{max-width:100%;max-height:420px}
+.pre{white-space:pre-wrap}.ponly{display:none}
+#tl a{color:var(--acc)}#tl li{margin-bottom:5px;scroll-margin-top:80px}.fx a{color:var(--acc)}
+#gate{max-width:1100px;margin:0 auto;padding:18px}#gate .narrow{max-width:420px;margin:5vh auto 0}
+#gate .narrow form{display:grid;gap:12px}.err{color:var(--bad);margin:0}.err:empty{display:none}
+input[readonly]{background:#f1f4f5}
+#alerts{position:fixed;right:18px;bottom:18px;z-index:60;width:min(400px,calc(100vw - 36px));display:grid;gap:8px}
+.al{background:#fff;border:2px solid var(--bad);border-radius:9px;padding:12px 14px;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.al .bar{margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#12343e;color:#fff;padding:9px 16px;border-radius:7px;z-index:70}
+@media(max-width:1000px){.dg,.two{grid-template-columns:minmax(0,1fr)}#info{position:static;max-height:none}.fx .in{grid-template-columns:1fr}header{position:static}#ses{margin-left:0}}
+@page{size:A4;margin:14mm}
+@media print{.charts{grid-template-columns:1fr 1fr}.kp{grid-template-columns:repeat(5,1fr)}h3{break-after:avoid}#rp{font-size:13px}#rp th,#rp td{padding:4px 6px;font-size:12.5px}.ponly{display:block}tr{break-inside:avoid}.scroll{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}header,.noprint,#alerts,#toast,#tip{display:none!important}body{background:#fff}main{padding:0;max-width:none}.panel{border:0;padding:0}}
+</style>
+</head>
+<body class="lock">
+<header>
+ <h1>Vận hành REGEN 6C</h1>
+ <nav role="tablist" id="nav">
+  <button role="tab" data-t="so">Sơ đồ</button><button role="tab" data-t="loi">Tra cứu lỗi</button><button role="tab" data-t="tl">Tài liệu</button><button role="tab" data-t="nk">Nhật ký</button><button role="tab" data-t="sc">Sự cố</button><button role="tab" data-t="md">Mẫu dầu</button><button role="tab" data-t="bc">Báo cáo</button><button role="tab" data-t="nhac">Nhắc việc</button>
+ </nav>
+ <div id="ses"></div>
+ <div id="acct"></div>
+</header>
+<div id="gate"></div>
+<main>
+<section id="so">
+ <div class="bar">
+  <div class="seg" id="views"></div>
+  <input id="dq" type="search" placeholder="Tìm thiết bị: EV13, CF3, bơm…" aria-label="Tìm thiết bị" style="width:240px">
+  <div class="chips" id="dres" style="margin:0"></div>
+ </div>
+ <div class="dg"><div class="panel" id="canvas"></div><aside class="panel" id="info" aria-live="polite"></aside></div>
+</section>
+<section id="loi" hidden>
+ <h2>Tra cứu lỗi</h2>
+ <p class="mut">Lỗi của máy tra theo tên, thiết bị hoặc địa chỉ PLC (ví dụ I0.1.11), vì tài liệu máy không ghi mã số. Biến tần và đồng hồ lưu lượng có mã riêng của hãng (ví dụ oHF, ERROR 3).</p>
+ <div class="bar"><input id="fq" type="search" placeholder="Nhập tên lỗi, thiết bị hoặc địa chỉ PLC" aria-label="Tìm lỗi" style="max-width:380px">
+ <div class="seg" id="fm"></div><span class="mut" id="fc"></span></div>
+ <div id="fl"></div>
+</section>
+<section id="tl" hidden class="stack">
+ <div><h2>Tài liệu tham khảo</h2><p class="mut">Tổng hợp từ nguồn công khai trên mạng, tra ngày 24/12/2026. Không tìm thấy tài liệu công khai nào viết riêng cho REGEN 6C. Khi khác với HDSD của máy hoặc quy định của đơn vị, hãy theo HDSD và quy định.</p></div>
+ <div class="panel"><h3>Khi nào nên tái sinh dầu <sup><a href="#s1">[1]</a></sup></h3><p class="mut">Siemens tóm tắt theo IEC 60422. Đạt một trong các mức sau thì nên xem xét tái sinh.</p><div class="scroll"><table><thead><tr><th>Chỉ tiêu</th><th>Đến 72,5 kV</th><th>Trên 72,5 đến 170 kV</th><th>Trên 170 kV</th></tr></thead><tbody>
+ <tr><td>Độ axit (mg KOH/g)</td><td>&gt; 0,30</td><td>&gt; 0,20</td><td>&gt; 0,15</td></tr><tr><td>Tổn hao điện môi (tan δ) ở 90°C</td><td>&gt; 0,5</td><td>&gt; 0,5</td><td>&gt; 0,2</td></tr><tr><td>Chất ức chế oxy hóa</td><td colspan="3">Còn dưới 40% so với ban đầu</td></tr><tr><td>Cặn bùn, lưu huỳnh ăn mòn</td><td colspan="3">Phát hiện có</td></tr></tbody></table></div></div>
+ <div class="panel"><h3>So sánh kết quả dầu sau tái sinh</h3><p class="mut">Cột đầu là giới hạn cho dầu đã nạp vào thiết bị mới, chưa đóng điện. Hai cột sau là số liệu các hãng khác công bố cho máy của họ, không phải cam kết cho REGEN 6C.</p><div class="scroll"><table><thead><tr><th>Chỉ tiêu</th><th>IEC 60422, thiết bị mới <sup><a href="#s1">[1]</a></sup></th><th>Siemens, sau tái sinh <sup><a href="#s1">[1]</a></sup></th><th>ESI, mức bảo đảm <sup><a href="#s2">[2]</a></sup></th></tr></thead><tbody>
+ <tr><td>Độ axit (mg KOH/g)</td><td>≤ 0,03</td><td>&lt; 0,01</td><td>≤ 0,03</td></tr><tr><td>Sức căng bề mặt (mN/m)</td><td>≥ 35</td><td>≥ 45</td><td>≥ 40</td></tr><tr><td>Điện áp đánh thủng (kV)</td><td>&gt; 55 (dưới 72,5 kV)<br>&gt; 60 (từ 72,5 kV)</td><td>≥ 70</td><td>≥ 60</td></tr><tr><td>Hàm lượng nước (mg/kg)</td><td>&lt; 20 (dưới 72,5 kV)<br>&lt; 10 (từ 72,5 kV)</td><td>&lt; 5</td><td>≤ 10</td></tr><tr><td>Tổn hao điện môi ở 90°C</td><td>≤ 0,015 (đến 170 kV)<br>≤ 0,010 (trên 170 kV)</td><td>&lt; 0,005</td><td>Không nêu</td></tr><tr><td>Màu (ISO 2049)</td><td>≤ 2,0</td><td>≤ 1,0</td><td>Không nêu</td></tr><tr><td>Chất ức chế DBPC</td><td>Không nêu</td><td>Không nêu</td><td>≥ 0,25%</td></tr></tbody></table></div></div>
+ <div class="panel"><h3>Đối chiếu quy trình với HDSD của máy</h3><div class="scroll"><table><thead><tr><th>Nội dung</th><th>HDSD của máy</th><th>Nguồn trên mạng</th><th>Nhận xét</th></tr></thead><tbody>
+ <tr><td>Thời gian tái sinh đất</td><td>Xả dầu 15 phút, đốt 11–13 giờ, rồi làm nguội</td><td>ESI: dưới 16 giờ cho cả quá trình <sup><a href="#s2">[2]</a></sup></td><td>Cùng cỡ thời gian</td></tr>
+ <tr><td>Nhiệt độ đốt đất</td><td>800°C</td><td>Maxei chỉ ghi "nhiệt độ cao" <sup><a href="#s3">[3]</a></sup></td><td>Chưa có nguồn công khai xác nhận con số này</td></tr>
+ <tr><td>Số lần tái sinh đất</td><td>Không nêu</td><td>Maxei: khoảng 300 lần <sup><a href="#s3">[3]</a></sup>. ESI: tới 500 lần với loại đất phù hợp <sup><a href="#s2">[2]</a></sup></td><td>Nên đếm số lần đốt của máy</td></tr>
+ <tr><td>Số vòng tuần hoàn dầu</td><td>Không nêu</td><td>Hitachi: thường 8–12 lần toàn bộ lượng dầu <sup><a href="#s4">[4]</a></sup>. ESI: một lần có thể đủ làm sạch dầu <sup><a href="#s2">[2]</a></sup></td><td>Các hãng khác nhau, quyết định theo mẫu dầu</td></tr>
+ <tr><td>Bổ sung chất ức chế</td><td>Không nêu</td><td>Siemens và Hitachi đều thêm chất ức chế ở cuối quy trình <sup><a href="#s1">[1]</a></sup><sup><a href="#s4">[4]</a></sup></td><td>Nên đưa vào bước kết thúc</td></tr>
+ <tr><td>Khí thải khi đốt</td><td>Bẫy than hoạt tính</td><td>Maxei: có thể xử lý bằng than hoạt tính <sup><a href="#s3">[3]</a></sup></td><td>Khớp</td></tr>
+ <tr><td>Kết quả lọc của dòng MAS</td><td>Nước dưới 15 ppm trước khi vào REGEN</td><td>Maxei: dầu 50 ppm nước, 10% khí, vào từ 70°C, sau một lần còn 5–10 ppm nước, dưới 0,1% khí, trên 75 kV <sup><a href="#s3">[3]</a></sup></td><td>Số chung cho dòng máy, không riêng MAS 4000 TEC</td></tr></tbody></table></div></div>
+ <div class="panel"><h3>Lưu ý an toàn từ các nguồn</h3><ul><li>Không dùng loại đất LVM 60/90 cho máy tái sinh bằng cách đốt: ESI ghi loại này không phù hợp <sup><a href="#s2">[2]</a></sup>. Kiểm tra loại đất trên bao bì khi thay.</li><li>Đất đã thấm dầu là chất thải phải xử lý riêng; nhiều nước cấm chôn lấp <sup><a href="#s2">[2]</a></sup>.</li><li>Khi lọc máy biến áp đang mang điện, Siemens dùng ống hai lớp có báo rò và van điện tự đóng ở các điểm nối <sup><a href="#s1">[1]</a></sup>. Kiểm tra bộ đấu nối của bạn có chức năng tương đương không.</li></ul></div>
+ <div class="panel"><h3>Nguồn</h3><p class="mut">Cần có mạng để mở.</p><ol>
+ <li id="s1"><a target="_blank" rel="noopener noreferrer" href="https://assets.new.siemens.com/siemens/assets/api/uuid:3468c569-7a41-470a-a74f-63cc8c24f80c/sitram-reg-preventive-maintenance.pdf">Siemens SITRAM REG, 11/2018</a> (PDF, trang 2)</li>
+ <li id="s2"><a target="_blank" rel="noopener noreferrer" href="https://www.esitransformerservices.com/oil-regeneration">ESI Transformer Services, tái sinh dầu</a></li>
+ <li id="s3"><a target="_blank" rel="noopener noreferrer" href="https://www.maxei.fr/en/dielectric-oil-processing/">Arras Maxei, xử lý dầu cách điện</a> (trang của hãng chế tạo máy)</li>
+ <li id="s4"><a target="_blank" rel="noopener noreferrer" href="https://www.hitachienergy.com/products-and-solutions/transformers/transformer-service/parts-and-maintain/advanced-maintenance/oil-regeneration-reclamation">Hitachi Energy, tái sinh dầu</a></li>
+ <li><a target="_blank" rel="noopener noreferrer" href="https://download.se.com/files?p_Doc_Ref=BBV46385">Schneider, sổ tay lập trình ATV312, BBV46385, 05/2016</a> (PDF, trang 107–110)</li>
+ <li><a target="_blank" rel="noopener noreferrer" href="https://www.manualsdir.com/manuals/330187/burkert-type-8025-type-se35.html?page=58">Bürkert, hướng dẫn 8025/8035</a> (trang 58–59)</li>
+ <li><a target="_blank" rel="noopener noreferrer" href="https://www.se.com/us/en/faqs/FA312806">Schneider FA312806, rơ le pha RM17</a></li></ol></div>
+</section>
+<section id="nk" hidden class="stack">
+ <div class="panel noprint"><h3 id="ftitle"></h3><form id="lf"></form></div>
+ <div class="panel"><div class="bar"><h3 style="margin:0 auto 0 0">Bảng theo khung giờ</h3>
+  <label class="noprint">Ngày<input type="date" id="dd"></label>
+  <label class="noprint">Khung giờ<select id="di"><option value="30">30 phút</option><option value="60">1 giờ</option><option value="120">2 giờ</option><option value="240">4 giờ</option></select></label>
+  <button class="noprint" id="pr">In bảng</button></div><div class="scroll" id="day"></div></div>
+ <div class="panel noprint"><h3>Tra cứu nhật ký</h3>
+  <div class="form" style="margin-bottom:12px"><label>Từ ngày<input type="date" id="h1"></label><label>Đến ngày<input type="date" id="h2"></label><label>Tìm chữ<input id="hq" type="search" placeholder="Người ghi, vị trí, ghi chú"></label><label class="chk"><input type="checkbox" id="hb">Chỉ bản ghi cần chú ý</label></div>
+  <div class="bar"><button id="csv">Xuất Excel (CSV)</button><button id="bk">Sao lưu dữ liệu</button><button id="rs">Khôi phục</button><input type="file" id="rf" accept=".json" hidden><span class="mut" id="hc"></span></div>
+  <p class="mut">Nhật ký của riêng dự án này, nằm trong trình duyệt của máy này. File sao lưu gồm cả sự cố, BBTN và ảnh. Xóa dữ liệu trình duyệt hoặc đổi máy sẽ không còn thấy, nên hãy sao lưu định kỳ.</p>
+  <div class="scroll" id="hist"></div></div>
+</section>
+<section id="sc" hidden class="stack">
+ <div class="panel"><h3 id="it"></h3><form id="if"></form></div>
+ <div class="panel"><div class="bar"><h3 style="margin:0 auto 0 0">Lịch sử sự cố</h3><input id="iq" type="search" placeholder="Tìm lỗi, nguyên nhân, cách xử lý" aria-label="Tìm sự cố" style="width:260px"><label class="chk"><input type="checkbox" id="io">Chỉ sự cố chưa xong</label></div><div class="scroll" id="il"></div></div>
+</section>
+<section id="md" hidden class="stack">
+ <div class="panel"><h3 id="ot"></h3><p class="mut">Tải biên bản thí nghiệm (BBTN) dạng PDF hoặc ảnh. Nhập thêm chỉ tiêu nếu muốn báo cáo tự so sánh trước và sau lọc.</p><form id="of"></form></div>
+ <div class="panel"><h3>Kết quả trước và sau lọc</h3><div class="scroll" id="oc"></div></div>
+ <div class="panel"><h3>Danh sách BBTN</h3><div class="scroll" id="ol"></div></div>
+</section>
+<section id="bc" hidden class="stack">
+ <div class="panel noprint"><div class="form"><label>Từ ngày<input type="date" id="r1"></label><label>Đến ngày<input type="date" id="r2"></label><label class="chk"><input type="checkbox" id="rph">Kèm ảnh sự cố và BBTN</label><div><button class="pri" id="rpr" style="margin-top:20px">In hoặc lưu PDF</button></div></div>
+ <label style="margin-top:12px">Nhận xét, kết luận (in trong báo cáo)<textarea id="rcl" rows="3" maxlength="5000"></textarea></label></div>
+ <div class="panel" id="rp"></div>
+</section>
+<section id="nhac" hidden>
+ <div class="two"><div class="stack">
+  <div class="panel" id="auto"></div>
+  <div class="panel"><h3 id="rtitle">Thêm nhắc việc</h3><form id="rform"></form></div>
+ </div><div class="stack"><div class="panel" id="rlist"></div><div class="panel" id="rhist"></div></div></div>
+</section>
+</main>
+<dialog id="vw" class="noprint" aria-label="Xem file"></dialog><div id="tip" hidden></div><div id="alerts" role="alert"></div><div id="toast" hidden role="status"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,tstr=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const show=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${tstr(d)}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= DỮ LIỆU THIẾT BỊ ================= */
+const D={};
+const add=(id,name,fn,o={})=>D[id]={id,name,fn,...o};
+const S_H="Màn hình máy",S_E="Sơ đồ điện 176 066",S_D="Tài liệu HDSD",S_S="Suy ra từ đường ống";
+// [van, đầu ra, rơ le, cầu chì X3, trung tính X3, cáp cuộn hút, đầu vào báo vị trí, cầu X2, cáp công tắc, chức năng, ghi chú]
+[["EV12","Q0.3.16","KA016",1,2,"W48","I0.1.23",20,"W40","Nối đầu trên các cột đất ra bên ngoài. Mở khi tái sinh đất để không khí vào cột, nuôi quá trình cháy.","Màn hình ghi EV12 mở ở bước tái sinh cột."],
+["EV13","Q0.3.17","KA017",3,4,"W49","I0.1.24",21,"W41","Nối bình xả với bình tách CN8 và bơm hút P6. Mở khi tái sinh đất để P6 hút khí qua các cột.","Màn hình ghi EV13 mở ở bước tái sinh cột."],
+["EV14","Q0.3.18","KA018",5,6,"W50","I0.1.25",22,"W42","Đường từ đáy bình tách CN8 về bình xả, để trả phần dầu đọng lại trong bình tách."],
+["EV15","Q0.3.19","KA019",7,8,"W51","I0.1.26",33,"W43","Cho dầu từ bơm P4 vào bình đệm khi xả dầu khỏi cột.","Trong ảnh, dòng chữ ghi mở EV15 nhưng biểu tượng van màu đỏ và P4 đang dừng. Cần xác nhận trên máy khi nào van mở thật."],
+["EV17","Q0.3.21","KA021",11,12,"W53","I0.1.27",34,"W44","Cho dầu từ bình đệm, qua bơm P5, trở lại đầu trên các cột khi nạp lại dầu."],
+["EV23","Q0.3.22","KA022",13,14,"W54","I0.1.31",36,"W46","Van thứ hai nối đầu trên các cột ra ngoài. Tài liệu xếp vào nhóm kiểm soát dòng khí khi hoàn nguyên.","Chưa có tài liệu nói rõ van mở ở bước nào."],
+["EV11","Q0.3.23","KA023",15,16,"W55","I0.1.9",29,"W35","Đầu ra của trạm: cho dầu đã qua cột đất và lọc CF3 trở về máy MAS."],
+["EV4","Q0.3.30","KA030",29,30,"W62","I0.1.4",25,"W31","Đường tắt từ đầu vào sang đầu ra. Khi mở, dầu từ MAS quay về MAS mà không qua cột đất.","Trong ảnh, van mở khi máy đang tái sinh đất."],
+["EV5","Q0.3.31","KA031",31,32,"W63","I0.1.5",26,"W32","Cho dầu sau lọc CF4 vào đầu trên các cột đất."],
+["EV33","Q0.3.29","KA029",27,28,"W61","I0.1.29",35,"W45","Nhánh ra riêng sau bơm P4, song song với EV15.","Màn hình không ghi nhánh này đi đâu và danh mục van trong HDSD không có EV33."],
+["EV40","Q0.3.20","KA020",9,10,"W52","I0.1.0",11,"W28"],["EV41","Q0.3.24","KA024",17,18,"W56","I0.1.2",12,"W29"],["EV42","Q0.3.26","KA026",21,22,"W58","I0.1.3",24,"W30"],["EV43","Q0.3.27","KA027",23,24,"W59","I0.1.6",27,"W33"],["EV44","Q0.3.28","KA028",25,26,"W60","I0.1.7",28,"W34"]
+].forEach(v=>{const g=/EV4\d/.test(v[0]);add(v[0],"Van tự động "+v[0],v[9]||"Van phân phối và cách ly cột đất.",{kind:"Van điện – khí nén",io:[v[1],v[6]],
+ note:v[10]||(g?"Máy có 5 van EV40–EV44 và 5 cụm cột, nhiều khả năng mỗi van ứng với một cụm. Màn hình không ghi van nào ứng với cụm nào.":""),
+ elec:[`Cuộn hút: PLC ${v[1]} → rơ le ${v[2]} → cầu chì 1A X3-${v[3]} → cáp ${v[5]} → X3-${v[4]}, 24VAC (tờ 13)`,`Công tắc hành trình: ${v[6]}, cầu đấu X2-${v[7]}, cáp ${v[8]} (tờ ${["I0.1.23","I0.1.24","I0.1.25","I0.1.26","I0.1.27","I0.1.29","I0.1.31"].includes(v[6])?"10":"09"})`],
+ src:g?[S_D,S_E]:[S_H,S_E,S_S],f:["r-ev","r-frl"]})});
+const VM="Van tay",W4="File danh mục van ghi chức năng khác. Vị trí ở đây lấy theo màn hình máy.";
+add("VM1","Van tay VM1","Van chặn đầu vào trạm, trên đường dầu nóng từ MAS sang.",{kind:VM,st:"MỞ",note:"HDSD gọi đây là van điều chỉnh lưu lượng đầu vào.",src:[S_H,S_D]});
+add("VM4","Van tay VM4","Van chặn trước bộ lọc CF4. Cùng với VM18 cô lập bộ lọc khi thay lõi.",{kind:VM,st:"MỞ",note:W4+" (HDSD: van xả đáy tháp).",src:[S_H,S_S]});
+add("VM18","Van tay VM18","Van chặn sau bộ lọc CF4, trước EV5. Cùng với VM4 cô lập bộ lọc.",{kind:VM,st:"MỞ",note:W4+" (HDSD: điểm lấy mẫu).",src:[S_H,S_S]});
+add("VM15","Van tay VM15","Van trên đường dầu ra từ bình xả tới bộ lọc CF3.",{kind:VM,st:"MỞ",note:"HDSD xếp vào nhóm van cách ly trạm khỏi MAS.",src:[S_H,S_D]});
+add("VM19","Van tay VM19","Van đầu hút của bơm P4, từ đáy bình xả.",{kind:VM,st:"MỞ",note:W4+" (HDSD: điểm lấy mẫu).",src:[S_H]});
+add("VM22","Van tay VM22","Van đầu hút của bơm P5, từ bình đệm.",{kind:VM,st:"MỞ",note:W4+" (HDSD: điểm lấy mẫu).",src:[S_H]});
+add("VM23","Van tay VM23","Van đầu đẩy của bơm P5, trước EV17.",{kind:VM,st:"MỞ",note:W4+" (HDSD: điểm lấy mẫu).",src:[S_H]});
+["VM20","VM21"].forEach(i=>add(i,"Van tay "+i,"Van ở đáy bình đệm, dùng để xả hoặc lấy dầu.",{kind:VM,st:"ĐÓNG",note:W4+" (HDSD: điểm lấy mẫu).",src:[S_H,S_S]}));
+[["VM2","Điều chỉnh lưu lượng dầu tái tạo đầu vào.",""],["VM5","Van xả cặn, dầu đáy tháp, dùng khi bảo trì.","ĐÓNG"],["VM17","Van cách ly trạm REGEN khỏi MAS khi không dùng.","ĐÓNG"],["VM24","Điểm lấy mẫu dầu.","ĐÓNG"],["VM31","Điều chỉnh áp suất nội bộ trạm.","ĐÓNG"]].forEach(v=>add(v[0],"Van tay "+v[0],v[1],{kind:VM,st:v[2],note:"Không có trên ảnh màn hình nên chưa xác định được vị trí. Danh mục van trong HDSD có vài chỗ không khớp màn hình, hãy đối chiếu trên máy.",src:[S_D]}));
+add("P4","Bơm P4 – vào bình đệm","Hút dầu từ bình xả và đẩy sang bình đệm khi xả dầu khỏi cột.",{kind:"Bơm 400V, 0,75 kW",io:["Q0.3.0","I0.2.7"],elec:["Q11 (1,6–2,5A) → KM11 → X1-1/2/3 → cáp W7 (tờ 03)","Lệnh chạy: Q0.3.0 → KA00 → KM11 (tờ 12)","Báo nhảy aptomat: I0.2.7 (tờ 11)"],src:[S_H,S_E],f:["r-p4","r-tank"]});
+add("P5","Bơm P5 – ra khỏi bình đệm","Hút dầu từ bình đệm, đẩy lại lên cột qua EV17 khi nạp lại dầu.",{kind:"Bơm 400V, 0,75 kW",io:["Q0.3.1","I0.2.8"],elec:["Q12 (1,6–2,5A) → KM12 → X1-4/5/6 → cáp W8 (tờ 03)","Lệnh chạy: Q0.3.1 → KA01 → KM12 (tờ 12)","Báo nhảy aptomat: I0.2.8 (tờ 11)"],src:[S_H,S_E],f:["r-p5"]});
+add("P6","Bơm Roots P6","Hút khí qua các cột khi tái sinh đất: vừa kéo không khí vào nuôi cháy, vừa đưa khí thải ra bẫy than hoạt tính.",{kind:"Bơm 400V, 5,5 kW, có biến tần",io:["Q0.3.7","I0.2.9"],elec:["Q13 (25A) → KM13 → biến tần J1 → cáp chống nhiễu W9 (tờ 03)","Lệnh cấp nguồn: Q0.3.7 → KA07 → KM13 (tờ 12)","Tốc độ: CANopen từ PLC, địa chỉ 3 (tờ 08)","Báo nhảy aptomat: I0.2.9 (tờ 11)"],note:"Ảnh màn hình lúc tái sinh đất hiển thị 48 Hz.",src:[S_H,S_E,S_D],f:["r-p6","r-can","r-vac"]});
+add("CF4","Bộ lọc vào – báo tắc CF4","Lọc dầu trước khi vào cột đất. CF4 là công tắc áp suất báo lọc tắc.",{kind:"Bộ lọc",io:["I0.1.12"],elec:["I0.1.12, X2-30, cáp W37 (tờ 09)"],src:[S_H,S_E],f:["r-cf4"]});
+add("CF3","Bộ lọc ra – báo tắc CF3","Giữ bụi đất trước khi dầu về MAS. CF3 là công tắc áp suất báo lọc tắc.",{kind:"Bộ lọc",io:["I0.1.11"],elec:["I0.1.11, X2-14, cáp W36 (tờ 09)"],src:[S_H,S_E,S_S],f:["r-cf3"]});
+add("TANK","Bình đệm","Chứa tạm dầu rút khỏi cột trong lúc đốt đất, rồi trả lại cột khi nạp dầu.",{kind:"Bình chứa",elec:["Mức thấp CN9: I0.1.19; mức cao CN10: I0.1.20 (tờ 10)"],src:[S_H,S_E],f:["r-cn10","r-cn9","r-tank"]});
+add("CN9","Mức thấp bình đệm CN9","Báo bình đệm gần cạn.",{kind:"Cảm biến mức",io:["I0.1.19"],elec:["Dây 40, X2-38/39, cáp W26 (tờ 07) → I0.1.19 (tờ 10)"],note:"Sơ đồ điện ghi 'drain pot', còn màn hình đặt CN9 trên bình đệm.",src:[S_H,S_E],f:["r-cn9"]});
+add("CN10","Mức cao bình đệm CN10","Báo bình đệm gần đầy.",{kind:"Cảm biến mức",io:["I0.1.20"],elec:["Dây 41, X2-40/41, cáp W27 (tờ 07) → I0.1.20 (tờ 10)"],note:"Sơ đồ điện ghi 'drain pot', còn màn hình đặt CN10 trên bình đệm.",src:[S_H,S_E],f:["r-cn10"]});
+add("POT","Bình xả","Nơi gom dầu và khí từ đáy các cột. Từ đây dầu ra CF3, hoặc sang P4; khí đi lên EV13.",{kind:"Bình chứa",elec:["Mức thấp CN6: I0.1.16; mức cao CN7: I0.1.17; quá áp PS2: I0.1.21 (tờ 10)"],src:[S_H,S_E],f:["r-cn7","r-cn6","r-ps2"]});
+add("CN6","Mức thấp bình xả CN6","Báo bình xả gần cạn.",{kind:"Cảm biến mức",io:["I0.1.16"],elec:["Dây 37, X2-3/4, cáp W23 (tờ 07) → I0.1.16 (tờ 10)"],src:[S_H,S_E],f:["r-cn6"]});
+add("CN7","Mức cao bình xả CN7","Báo dầu trong bình xả lên cao.",{kind:"Cảm biến mức",io:["I0.1.17"],elec:["Dây 38, X2-31/32, cáp W24 (tờ 07) → I0.1.17 (tờ 10)"],src:[S_H,S_E],f:["r-cn7"]});
+add("CN8","Bình tách CN8 trước bơm P6","Giữ dầu lại, không cho vào bơm P6. CN8 báo mức cao.",{kind:"Bình tách và cảm biến mức",io:["I0.1.18"],elec:["I0.1.18, X2-37, cáp W39 (tờ 10)"],src:[S_H,S_E],f:["r-cn8"]});
+add("PS3","Báo quá áp bình xả (PS3)","Báo áp suất cao tại bình xả.",{kind:"Công tắc áp suất",io:["I0.1.21"],elec:["Sơ đồ điện: PS2, dây 32, X2-7/8, cáp W22 (tờ 07) → I0.1.21 (tờ 10)"],note:"Màn hình ghi PS3, sơ đồ điện ghi PS2 cho 'quá áp bình xả'. Nhiều khả năng là cùng một thiết bị, cần xem nhãn trên máy.",src:[S_H,S_E],f:["r-ps2"]});
+add("T1","Nhiệt độ dầu vào","Đo nhiệt độ dầu nóng từ MAS sang. Yêu cầu 65–70°C khi tái tạo dầu.",{kind:"Cảm biến nhiệt",io:["IW0.4.1"],elec:["Nhiều khả năng là T°1: PT100, X2-15/16, cáp W65, bộ đổi A11 → IW0.4.1 (tờ 14)"],src:[S_H,S_D,S_S],f:["r-tin"]});
+add("T2","Nhiệt độ tại bình xả","Đo nhiệt độ khí hoặc dầu tại bình xả.",{kind:"Cảm biến nhiệt",elec:["Nhiều khả năng là T°2: cặp nhiệt K vào khối LOREME N3, chân 22/23 (tờ 16)"],note:"Màn hình không ghi tên cảm biến.",src:[S_H,S_S],f:["r-tc"]});
+add("FT","Lưu lượng dầu vào","Đo lưu lượng và cộng dồn dầu qua cột. HDSD yêu cầu 1.500–3.000 L/h khi tái tạo dầu.",{kind:"Đồng hồ Burkert",io:["IW0.4.2","I0.2.14","I0.2.15"],elec:["Đầu đo VC (423914) → bộ hiển thị VC1 (418994J) trên cửa tủ (tờ 05)","4–20 mA: IW0.4.2 (tờ 14); xung đếm: I0.2.14; báo có dòng: I0.2.15 (tờ 11)"],note:"Vị trí vẽ theo ô hiển thị trên màn hình, chỗ lắp thật có thể lệch.",src:[S_H,S_E,S_D],f:["r-flow"]});
+add("VAC","Áp suất đường hút","Đo áp suất trước bơm P6, giúp nhận biết hở hoặc tắc đường hút.",{kind:"Cảm biến chân không",io:["IW0.4.0"],elec:["SNBT 8864, 0–10V ứng với 0–1 bar, X2-18/19, cáp W64 → IW0.4.0 (tờ 14)"],note:"HDSD gọi là cảm biến Pirani, sơ đồ REGEN ghi SNBT 8864.",src:[S_H,S_E],f:["r-vac"]});
+[["C1","RC 01–03"],["C2","RC 04–06"],["C3","RC 07–09"],["C4","RC 10–12"],["C5","RC 13–15"]].forEach(c=>add(c[0],"Cụm cột đất "+c[1],"Chứa đất Fuller. Hút axit và cặn khỏi dầu. Khi bão hòa, đất được đốt tại chỗ để dùng lại.",{kind:"Cột hấp phụ",elec:["Nhiệt độ cột: cặp nhiệt K vào khối LOREME N2, N3 (tờ 15, 16)","Mồi cháy: hai nhóm CH11/21/31 và CH41/51/61 (tờ 04)"],note:"Sơ đồ điện có 6 bộ mồi lửa, màn hình hiện 5 cụm cột. Chưa có tài liệu ghép từng bộ mồi và cảm biến với từng cụm.",src:[S_H,S_E,S_D],f:["r-hot","r-tc","r-ig1","r-ig2"]}));
+// động lực
+const br=(id,name,fn,elec,f)=>add(id,name,fn,{kind:"Tủ điện",elec,src:[S_E],f});
+br("Q0","Cầu dao tổng Q0","Đóng cắt toàn bộ nguồn 400V, 3 pha + đất của trạm.",["63A, sau phích X11/X12 và cầu đấu XP (tờ 03)","Thông số nguồn ghi trên sơ đồ: 400V, 40A, 50Hz"],["r-pha"]);
+[["Q11","P4","1,6–2,5A","I0.2.7","r-p4"],["Q12","P5","1,6–2,5A","I0.2.8","r-p5"],["Q13","P6","25A, chỉ có cắt từ","I0.2.9","r-p6"]].forEach(q=>br(q[0],"Aptomat "+q[0],`Bảo vệ mạch bơm ${q[1]}.`,[q[2]+" (tờ 03)",`Tiếp điểm phụ 43-44 báo về ${q[3]} (tờ 11)`],[q[4]]));
+br("Q17","Aptomat Q17","Bảo vệ nhóm mồi lửa 1.",["16A loại C (tờ 04)","Tiếp điểm phụ báo về I0.2.12 (tờ 11)"],["r-ig1"]);
+br("Q18","Aptomat Q18","Bảo vệ nhóm mồi lửa 2.",["16A loại C (tờ 04)","Tiếp điểm phụ báo về I0.2.13 (tờ 11)"],["r-ig2"]);
+br("Q21","Aptomat Q21","Bảo vệ máy nén khí M7.",["2,5–4A (tờ 04)","Báo về I0.1.22 (tờ 10)"],["r-comp"]);
+br("Q22","Aptomat Q22","Bảo vệ hai quạt M8, M9.",["1,6–2,5A (tờ 04)","Báo về I0.1.30 (tờ 10)"],["r-fan"]);
+br("Q10","Aptomat Q10","Bảo vệ mạch đo của rơ le thứ tự pha.",["2A loại C (tờ 04)"],["r-pha"]);
+[["KM11","P4","KA00","Q0.3.0","r-p4"],["KM12","P5","KA01","Q0.3.1","r-p5"],["KM13","biến tần P6","KA07","Q0.3.7","r-p6"],["KM17","nhóm mồi lửa 1","KA08","Q0.3.8","r-ig1"],["KM18","nhóm mồi lửa 2","KA09","Q0.3.9","r-ig2"],["KM21","máy nén khí","KA012","Q0.3.12","r-comp"],["KM22","quạt M8, M9","KA02","Q0.3.2","r-fan"]].forEach(k=>br(k[0],"Khởi động từ "+k[0],`Đóng nguồn cho ${k[1]}.`,[`Cuộn hút 24VAC: dây 08 → rơ le ${k[2]} → ${k[0]} (tờ 12)`,`Lệnh PLC: ${k[3]}`,"Mất dây 08 (khi dừng khẩn) thì cuộn hút nhả"],[k[4],"r-au"]));
+br("J1","Biến tần J1","Điều khiển tốc độ bơm Roots P6.",["Schneider ATV312HU55N4, 5,5 kW (tờ 03)","Nối PLC bằng CANopen, địa chỉ 3 (tờ 08)"],["r-p6","r-can"]);
+br("IG1","Nhóm mồi lửa 1","Mồi cháy đất trong giai đoạn đốt.",["CH11, CH21, CH31; sơ đồ ghi 3×220V/2 kW","X1-10 đến X1-15, cáp W10–W12 (tờ 04)"],["r-ig1"]);
+br("IG2","Nhóm mồi lửa 2","Mồi cháy đất trong giai đoạn đốt.",["CH41, CH51, CH61; sơ đồ ghi 3×220V/2 kW","X1-16 đến X1-21, cáp W13–W15 (tờ 04)"],["r-ig2"]);
+br("M7","Máy nén khí M7","Cấp khí nén cho các van tự động.",["400V/1,5 kW, X1-7/8/9, cáp W17 (tờ 04)"],["r-comp","r-frl"]);
+br("M8","Quạt M8, M9","Thông gió trạm.",["400V/0,25 kW mỗi quạt, X1-22/23/24, cáp W16 (tờ 04)"],["r-fan"]);
+br("KAR1","Rơ le thứ tự pha KAR1","Phát hiện ngược pha hoặc mất pha.",["RM17TG00; tiếp điểm 11-14 → I0.2.2 (tờ 04, 11)"],["r-pha"]);
+br("T1X","Biến áp điều khiển T1","Tạo 230VAC và 24VAC cho mạch điều khiển.",["630VA, bảo vệ bởi D1 4A loại D (tờ 03)"],["r-24"]);
+br("T2X","Biến áp T2","Tạo 230V cho điều hòa, ổ cắm và đèn.",["3 kVA, bảo vệ bởi D6 10A loại D (tờ 03)"],[]);
+br("D1","Aptomat D1","Bảo vệ biến áp T1.",["4A loại D (tờ 03)"],["r-24"]);br("D6","Aptomat D6","Bảo vệ biến áp T2.",["10A loại D (tờ 03)"],[]);
+br("D2","Aptomat D2","Bảo vệ mạch 230VAC cấp cho nguồn một chiều và PLC.",["4A loại C (tờ 03)"],["r-24"]);
+br("D3","Aptomat D3","Bảo vệ mạch 24VAC cấp cho khởi động từ và van.",["10A loại C, dây 07/09 (tờ 03)"],["r-au","r-ev"]);
+br("D7","Aptomat D7, điều hòa M1","Bảo vệ và cấp nguồn điều hòa.",["16A loại C; điều hòa 230V/2,5 kW, X1-29/30 (tờ 03)"],[]);
+br("D4","Chống giật D4, aptomat D5","Bảo vệ ổ cắm PC1 và đèn HP1.",["D4: 25A, 30mA; D5: 2A loại C (tờ 03)"],[]);
+br("U1","Nguồn 24VDC U1","Cấp 24VDC cho PLC, cảm biến, màn hình.",["230VAC → 24VDC 5A (tờ 03)","Rơ le KA3 giám sát → I0.2.1"],["r-24"]);
+br("U12","Nguồn 12VDC","Cấp nguồn đầu báo khói A3.",["Danh mục vật tư: 12VDC 1,5A; hình vẽ tờ 03 ghi nhầm thông số 24VDC 5A","Ngắt để đặt lại đầu báo khói qua KA06 (tờ 06)"],["r-smoke"]);
+br("AU","Nút dừng khẩn cấp AU","Cắt rơ le KAU, từ đó cắt nguồn cuộn hút mọi khởi động từ và van EV.",["Tiếp điểm 21-22, 24VDC (tờ 05)","Báo PLC: KAU 33-34 → I0.2.0 (tờ 11)"],["r-au"]);
+br("KAU","Rơ le dừng khẩn KAU","Đóng nguồn 24VAC (dây 08) cho khởi động từ và van khi chưa bấm dừng khẩn.",["43-44: dây 07 → 08; 13-14: dây 04 → 05 (tờ 05)"],["r-au"]);
+br("PLC","PLC Schneider M340","Bộ điều khiển của trạm.",["CPU BMXP342030; thẻ vào BMXDDI3202K, BMXDDI1602; thẻ ra BMXDDO3202K; tương tự BMXAMI0410 (tờ 08)","Màn hình HMIGTO5310 nối Ethernet qua A5 (tờ 06)"],["r-24","r-can"]);
+br("A3","Đầu báo khói A3","Phát hiện khói trong trạm.",["Nguồn 12V qua KA06; tín hiệu X2-46 → I0.1.13 (tờ 06, 09)"],["r-smoke"]);
+br("X8","Giắc liên động MAS (X8/X9)","Trao đổi tín hiệu với máy MAS.",["Chân 1-2: rơ le RS của MAS → I0.1.8 (tờ 09)","Chân 3, 5: lệnh RM (KA013), RG (KA05) sang MAS (tờ 07)","Không dùng MAS: cắm giắc nối tắt X10"],["r-rs"]);
+
+/* ================= TÍN HIỆU PLC ================= */
+const IO=[["I0.1.0","Vị trí EV40","EV40"],["I0.1.1","Áp suất bơm vào PS1",""],["I0.1.2","Vị trí EV41","EV41"],["I0.1.3","Vị trí EV42","EV42"],["I0.1.4","Vị trí EV4","EV4"],["I0.1.5","Vị trí EV5","EV5"],["I0.1.6","Vị trí EV43","EV43"],["I0.1.7","Vị trí EV44","EV44"],["I0.1.8","Rơ le RS của MAS","X8"],["I0.1.9","Vị trí EV11","EV11"],["I0.1.10","Mức khay hứng CN13",""],["I0.1.11","Tắc lọc CF3","CF3"],["I0.1.12","Tắc lọc CF4","CF4"],["I0.1.13","Báo cháy 1 (khói A3)","A3"],["I0.1.14","Báo cháy 2 (tùy chọn, chưa nối)",""],["I0.1.15","Áp suất khí nén FRL","M7"],["I0.1.16","Mức thấp CN6","CN6"],["I0.1.17","Mức cao CN7","CN7"],["I0.1.18","Mức cao bình tách CN8","CN8"],["I0.1.19","Mức thấp CN9","CN9"],["I0.1.20","Mức cao CN10","CN10"],["I0.1.21","Quá áp bình xả PS2","PS3"],["I0.1.22","Lỗi máy nén khí","Q21"],["I0.1.23","Vị trí EV12","EV12"],["I0.1.24","Vị trí EV13","EV13"],["I0.1.25","Vị trí EV14","EV14"],["I0.1.26","Vị trí EV15","EV15"],["I0.1.27","Vị trí EV17","EV17"],["I0.1.28","Dự phòng",""],["I0.1.29","Vị trí EV33","EV33"],["I0.1.30","Lỗi aptomat quạt","Q22"],["I0.1.31","Vị trí EV23","EV23"],
+["I0.2.0","Dừng khẩn cấp","AU"],["I0.2.1","Có nguồn 24VDC","U1"],["I0.2.2","Thứ tự pha","KAR1"],["I0.2.3","Nút chạy S1",""],["I0.2.4","Nút dừng S2",""],["I0.2.5","Nút đặt lại S3",""],["I0.2.6","Nút xác nhận S4",""],["I0.2.7","Lỗi aptomat P4","Q11"],["I0.2.8","Lỗi aptomat P5","Q12"],["I0.2.9","Lỗi aptomat P6","Q13"],["I0.2.12","Lỗi aptomat mồi lửa 1","Q17"],["I0.2.13","Lỗi aptomat mồi lửa 2","Q18"],["I0.2.14","Xung đếm lưu lượng","FT"],["I0.2.15","Có dòng chảy","FT"],
+["Q0.3.0","Chạy P4","P4"],["Q0.3.1","Chạy P5","P5"],["Q0.3.2","Chạy quạt","M8"],["Q0.3.5","Báo MAS: chạy tái tạo RG","X8"],["Q0.3.6","Đặt lại báo khói","A3"],["Q0.3.7","Cấp nguồn P6","P6"],["Q0.3.8","Mồi lửa 1","IG1"],["Q0.3.9","Mồi lửa 2","IG2"],["Q0.3.12","Máy nén khí","M7"],["Q0.3.13","Báo MAS: chạy/dừng RM","X8"],["Q0.3.14","Rơ le RS",""],["Q0.3.15","Còi báo",""],
+...["EV12","EV13","EV14","EV15","EV40","EV17","EV23","EV11","EV41",null,"EV42","EV43","EV44","EV33","EV4","EV5"].map((v,i)=>["Q0.3."+(16+i),v?"Mở "+v:"Dự phòng",v||""]),
+["IW0.4.0","Cảm biến chân không, 0–10V","VAC"],["IW0.4.1","Nhiệt độ T°1, 0–10V","T1"],["IW0.4.2","Lưu lượng, 4–20 mA","FT"]];
+
+/* ================= LỖI ================= */
+const F=[];
+// máy, id, tên, tín hiệu, nguyên nhân HDSD, xử lý HDSD, kiểm tra mạch, thiết bị, tờ
+const fx=(m,id,n,sig,c,a,k,dv,fo)=>F.push({m,id,n,sig,c,a,k,dv:dv||[],fo});
+const R="REGEN",M="MAS";
+fx(R,"r-hot","Quá nhiệt khi tái sinh đất","Cặp nhiệt cột đất",["Hỏng bộ điều khiển PID hoặc rơ le nhiệt TS1 nhảy do vượt ngưỡng"],["Kiểm tra tiếp điểm TS1","Rà soát quạt làm mát","Kiểm tra ngưỡng nhiệt trên HMI"],["Sơ đồ REGEN không có TS1; nhiệt độ cột vào khối LOREME N2, N3 (tờ 15, 16)","Xem lại số đọc từng cặp nhiệt để loại trừ đứt dây","Không nạp dầu khi cột còn nóng: HDSD yêu cầu chờ xuống 70–80°C"],["C1","P6","M8"],"15, 16");
+fx(R,"r-vac","Lỗi áp suất đường hút","IW0.4.0",["Hở gioăng cửa bầu lọc hoặc đường ống tới P6","Cảm biến bám bụi đất"],["Vệ sinh đầu đo cảm biến","Kiểm tra độ kín van điện từ và khớp nối mềm"],["Đo 0–10V tại X2-18 (dây 169) so với X2-19 (0V)","Kiểm tra EV13, EV14 đúng vị trí","Kiểm tra P6 đang chạy và tần số trên màn hình"],["VAC","EV13","EV14","P6","CN8"],"14");
+fx(R,"r-cf3","Tắc bộ lọc ra CF3","I0.1.11",["Bụi đất mịn sau khi đốt làm nghẹt lưới lọc hoặc đường xả dầu"],["Kiểm tra công tắc áp suất","Vệ sinh hoặc thay lõi lọc nếu chênh áp vượt mức cho phép"],["Công tắc CF3: X2-14, cáp W36","Cô lập và xả áp trước khi mở bộ lọc"],["CF3","VM15","EV11"],"09");
+fx(R,"r-cf4","Tắc bộ lọc vào CF4","I0.1.12",["Lưới lọc nghẹt do cặn"],["Kiểm tra công tắc áp suất","Vệ sinh hoặc thay lõi lọc nếu chênh áp vượt mức cho phép"],["Công tắc CF4: X2-30, cáp W37","Đóng VM4, VM18 để cô lập bộ lọc, xả áp trước khi mở"],["CF4","VM4","VM18"],"09");
+fx(R,"r-tank","Lệch lưu lượng, tràn bình đệm","CN10",["Bơm P1 và P2 của MAS không đồng bộ","Van VP cài sai lưu lượng"],["Chỉnh van VP trên HMI","Kiểm tra biến tần bơm"],["Kiểm tra P4, EV15 có dừng/đóng khi CN10 báo mức cao","Kiểm tra VM20, VM21 đang đóng"],["TANK","CN10","P4","EV15"],"07, 10");
+fx(R,"r-tin","Nhiệt độ dầu vào ngoài khoảng","IW0.4.1",["Dầu vào REGEN phải đạt 65–70°C"],["Theo dõi TS1 trên MAS, không để quá 80°C"],["Kiểm tra PT100: X2-15/16, cáp W65, bộ đổi A11","Kiểm tra gia nhiệt của MAS (Q5, Q6)"],["T1"],"14");
+fx(R,"r-flow","Không có hoặc sai lưu lượng","IW0.4.2, I0.2.15",[],[],["Kiểm tra VM1, VM4, VM18, EV5 mở và CF4 không tắc","Kiểm tra đầu đo VC, cáp W18 và bộ hiển thị VC1","Đo 4–20 mA trên dây 23","EV4 mở sẽ cho dầu đi tắt, không qua cột"],["FT","VM1","VM4","VM18","EV5","EV4"],"05, 11, 14");
+fx(R,"r-ps2","Quá áp bình xả","I0.1.21",[],[],["Kiểm tra đường ra: VM15, CF3, EV11","Kiểm tra EV13 và đường hút P6","Cảm biến: X2-7/8, dây 32, cáp W22"],["PS3","POT","VM15","CF3","EV11"],"07, 10");
+fx(R,"r-ps1","Áp suất bơm vào PS1","I0.1.1",[],[],["Kiểm tra đường dầu từ MAS sang và các van đầu vào","Cảm biến: X2-5/6, dây 34, cáp W21"],["VM1"],"07, 09");
+fx(R,"r-cn7","Mức cao bình xả CN7","I0.1.17",[],[],["Kiểm tra dầu có thoát được: VM19, P4, EV15 hoặc VM15, CF3, EV11","Cảm biến: X2-31/32, dây 38, cáp W24"],["CN7","POT","VM19","P4","EV15"],"07, 10");
+fx(R,"r-cn6","Mức thấp bình xả CN6","I0.1.16",[],[],["Bình thường khi đã xả hết dầu; bất thường khi đang tái tạo dầu","Kiểm tra dầu vào cột: EV5, CF4","Cảm biến: X2-3/4, dây 37, cáp W23"],["CN6","POT","EV5"],"07, 10");
+fx(R,"r-cn10","Mức cao bình đệm CN10","I0.1.20",[],[],["Dừng cấp dầu vào bình, kiểm tra P4 và EV15","Cảm biến: X2-40/41, dây 41, cáp W27"],["CN10","TANK","P4","EV15"],"07, 10");
+fx(R,"r-cn9","Mức thấp bình đệm CN9","I0.1.19",[],[],["Kiểm tra bình đã cạn chưa, tránh để P5 chạy khô","Kiểm tra VM20, VM21 có rò","Cảm biến: X2-38/39, dây 40, cáp W26"],["CN9","TANK","P5","VM20","VM21"],"07, 10");
+fx(R,"r-cn8","Mức cao bình tách trước P6 (CN8)","I0.1.18",[],[],["Dầu có thể vào bơm P6: không cố chạy lại khi chưa xả bình tách","Kiểm tra EV14 mở được để trả dầu về bình xả","Cảm biến: X2-37, cáp W39"],["CN8","EV14","P6"],"10");
+fx(R,"r-cn13","Có dầu trong khay hứng CN13","I0.1.10",[],[],["Tìm chỗ rò dầu, thu dầu trong khay","Cảm biến: X2-17","CN11 cũng ghi là mức cao khay hứng nhưng tín hiệu dừng ở X2-9, không vẽ về PLC"],[],"09");
+fx(R,"r-smoke","Báo khói A3","I0.1.13",[],[],["Ưu tiên an toàn người và quy trình chữa cháy của đơn vị","Sau khi an toàn: kiểm tra đầu báo X2-46/47, cáp W68","Đặt lại đầu báo bằng Q0.3.6 (KA06 ngắt nguồn 12V)"],["A3","U12"],"06, 09");
+fx(R,"r-ev","Van EV sai vị trí","I0.1.x theo từng van",["Vị trí van không khớp trạng thái trên HMI (lỗi công tắc hành trình)"],["Kiểm tra sự đồng bộ giữa van thật và HMI trước khi chạy"],["Xem áp suất khí nén FRL trước","Kiểm tra cầu chì 1A của van tại X3","Có lệnh mà van không động: kiểm tra rơ le KA và nguồn dây 08","Van đã động mà không báo: kiểm tra công tắc hành trình tại X2","Bấm vào van trên sơ đồ để xem đúng số chân"],["EV12","EV13","EV14","EV15","EV17","EV5","EV11"],"09, 10, 13");
+fx(R,"r-frl","Thiếu khí nén (FRL)","I0.1.15",[],[],["Kiểm tra máy nén M7: Q21, KM21","Kiểm tra bộ lọc điều áp FRL và rò khí","Công tắc áp suất: X2-13, cáp W38"],["M7","Q21","KM21"],"04, 09");
+fx(R,"r-comp","Lỗi máy nén khí","I0.1.22",[],[],["Q21 (2,5–4A) nhảy: tìm quá tải hoặc chạm chập trước khi đóng lại","Tiếp điểm phụ Q21 43-44, dây 55"],["Q21","KM21","M7"],"04, 10");
+fx(R,"r-fan","Lỗi aptomat quạt","I0.1.30",[],[],["Q22 (1,6–2,5A) nhảy: kiểm tra M8, M9 và cáp W16","Tiếp điểm phụ Q22 43-44, dây 63"],["Q22","KM22","M8"],"04, 10");
+[["r-p4","P4","I0.2.7","Q11","KM11","X1-1/2/3, cáp W7"],["r-p5","P5","I0.2.8","Q12","KM12","X1-4/5/6, cáp W8"]].forEach(p=>fx(R,p[0],"Lỗi aptomat bơm "+p[1],p[2],[],[],[`${p[3]} nhảy: kiểm tra kẹt bơm, quá tải, chạm chập trước khi đóng lại`,`Kiểm tra ${p[4]} và cầu đấu ${p[5]}`,`Tiếp điểm phụ ${p[3]} 43-44`],[p[1],p[3],p[4]],"03, 11"));
+fx(R,"r-p6","Lỗi bơm Roots P6","I0.2.9",[],[],["Q13 (25A) nhảy: kiểm tra biến tần J1 và động cơ","Đọc mã lỗi trên mặt biến tần ATV312","Dừng P6 khi đang đốt làm mất dòng khí qua cột: theo dõi nhiệt độ cột"],["P6","Q13","KM13","J1"],"03, 11");
+fx(R,"r-can","Mất truyền thông biến tần P6","CANopen",[],[],["Kiểm tra cáp CANopen giữa CPU và J1","Địa chỉ biến tần phải là 3","KM13 phải đóng thì biến tần mới có nguồn"],["J1","PLC","KM13"],"08");
+fx(R,"r-ig1","Lỗi aptomat nhóm mồi lửa 1","I0.2.12",[],[],["Q17 nhảy: kiểm tra cách điện CH11, CH21, CH31","Cầu đấu X1-10 đến X1-15"],["IG1","Q17","KM17"],"04, 11");
+fx(R,"r-ig2","Lỗi aptomat nhóm mồi lửa 2","I0.2.13",[],[],["Q18 nhảy: kiểm tra cách điện CH41, CH51, CH61","Cầu đấu X1-16 đến X1-21"],["IG2","Q18","KM18"],"04, 11");
+fx(R,"r-tc","Nhiệt độ cột hiển thị sai","LOREME N2, N3",[],[],["Kiểm tra đứt dây, lỏng chân hoặc ngược cực cặp nhiệt K","Kiểm tra nguồn 24VDC tại P1/P2 của N2, N3","So với các cặp nhiệt lân cận"],["C1","T2"],"15, 16");
+fx(R,"r-pha","Sai thứ tự hoặc mất pha","I0.2.2",[],[],["Kiểm tra đủ ba pha tại XP và Q0","Kiểm tra Q10 đang đóng","Ngược pha: người có chuyên môn đổi hai pha nguồn vào khi đã cắt điện"],["KAR1","Q10","Q0"],"04, 11");
+fx(R,"r-24","Mất nguồn 24VDC","I0.2.1",[],[],["Kiểm tra D1, biến áp T1, D2 rồi nguồn U1","Rơ le giám sát: KA3 (tờ 05)"],["U1","T1X","D1","D2"],"03, 05, 11");
+fx(R,"r-au","Dừng khẩn cấp đang tác động","I0.2.0",[],[],["Tìm lý do bấm nút trước khi nhả AU","Khi KAU nhả, dây 08 mất điện: các khởi động từ và cuộn van đều nhả","Nút đã nhả mà vẫn báo: kiểm tra AU 21-22, KAU, D3","Đặt lại bằng nút vàng S3"],["AU","KAU","D3"],"05, 11");
+fx(R,"r-rs","Mất tín hiệu liên động từ MAS","I0.1.8",[],[],["Kiểm tra giắc X8/X9 chân 1-2 và X2-44","Kiểm tra MAS có đang báo lỗi","Không dùng MAS: cắm giắc nối tắt X10"],["X8"],"07, 09");
+fx(M,"m-p","Lỗi bơm P1, P2, P3","I0.3.3, I0.3.4, I0.3.5",["Ngược pha nguồn hoặc quá tải động cơ"],["Kiểm tra thứ tự pha trên HMI","Đặt lại aptomat trong tủ điện"],["Q1/KM1: bơm P1; Q2/KM2/J1: bơm P2; Q3/KM3: bơm chân không P3 (tờ 04)"],[],"04, 14");
+fx(M,"m-hot","Quá nhiệt","I0.2.3 (TS1), IW0.5.4 (T1)",["Dầu vượt 85°C do lưu lượng quá thấp hoặc hỏng rơ le nhiệt"],["Kiểm tra lưu lượng P1","Kiểm tra độ mở VM7","Giảm công suất gia nhiệt"],["TS1: X2-25, cáp W34","PLC cắt Q5, Q6 qua cuộn nhả MXQ5, MXQ6 bằng Q0.3.18 (tờ 05)"],[],"05, 13, 16");
+fx(M,"m-cf","Tắc lọc F2, F3","I0.2.5 (CF2), I0.2.11 (CF3)",["Lõi lọc 7µ hoặc 1µ bị tắc do tạp chất"],["Dừng máy, xả áp và thay lõi lọc tương ứng"],["CF2: X2-26, cáp W35; CF3: X2-30, cáp W37"],[],"13");
+fx(M,"m-cn11","Mức cao CN11","I0.2.13",["Dầu tràn vào bẫy chân không, nguy cơ hỏng bơm chân không"],["Kiểm tra van xả bẫy","Xả dầu ngưng tụ trong bình bẫy"],["Cảm biến: X2-18/19, dây 35, cáp W26"],[],"10, 13");
+fx(M,"m-scd","Phát hiện bọt khí SCD","I0.1.14",["Có bọt khí tại buồng bẫy khí đầu ra","Rò khí ở khớp nối ống mềm hoặc mặt bích hút"],["Siết lại khớp nối Guillemin, kiểm tra gioăng","Kiểm tra xâm thực bơm P2"],["SCD: X2-23, cáp W32","Van xả khí EV30: Q0.4.3, cầu chì X3-10"],[],"12, 15");
+fx(M,"m-ps","Quá áp PS1, PS2","I0.2.2, I0.2.10",["Áp suất vượt 4 bar do van đầu ra đóng hoặc nghẹt ống"],["Kiểm tra van trên máy biến áp","Kiểm tra đường trả dầu: VM15, EV8"],["PS1: X2-12/13, cáp W23; PS2: X2-14/15, cáp W24"],[],"10, 13");
+fx(M,"m-bh","Rơ le Buchholz tác động","I0.1.6",["Có bọt khí tràn vào máy biến áp"],["Dừng máy ngay","Kiểm tra túi khí trong rơ le Buchholz"],["Tín hiệu qua hộp đấu nối Y3 và rơ le RB (tờ 08)"],[],"08, 12");
+fx(M,"m-vac","Sụt áp chân không","IW0.5.3 (MP1)",["Cảm biến Pirani bẩn hoặc hỏng van EV6","Rò rỉ buồng khử khí"],["Vệ sinh cảm biến","Kiểm tra độ kín buồng khử khí"],["EV6: Q0.4.4, cầu chì X3-12; EV7: Q0.4.5, cầu chì X3-14"],[],"10, 15, 16");
+fx(M,"m-sn","Lỗi liên động máy biến áp, mức dầu SNBT","IW0.5.0",["Tín hiệu Buchholz hoặc cảm biến SNBT bị ngắt"],["Kiểm tra cáp tín hiệu","Xác nhận mức dầu máy biến áp thực tế","Không dùng đo mức: để VM28 mở"],["SNBT: X2-36/37, cáp W44, 0–10V"],[],"16");
+fx(M,"m-heat","Aptomat gia nhiệt nhảy","I0.3.6 (Q5), I0.3.7 (Q6)",[],[],["Q5, Q6 (63A) có thể bị PLC cắt khi quá nhiệt: xem lỗi quá nhiệt trước","Kiểm tra cách điện thanh nhiệt R1–R4, R6–R9"],[],"05, 14");
+fx(M,"m-lv","Mức buồng khử khí CN1, CN2","I0.2.7, I0.2.8",[],[],["CN1 (mức cao): X2-28, cáp W36","CN2 (mức thấp): X2-16/17, cáp W25","Kiểm tra cân bằng lưu lượng P1 và P2"],[],"10, 13");
+fx(M,"m-air","Thiếu khí nén, lỗi máy nén","I0.1.15, I0.1.9",[],[],["FRL: X2-24, cáp W33","Q9 (6–10A), KM9, máy nén M7"],[],"06, 12");
+fx(M,"m-cn12","Có dầu trong khay hứng CN12","I0.2.1",[],[],["Tìm chỗ rò dầu","Cảm biến: X2-10/11, cáp W22"],[],"10, 13");
+fx(M,"m-sys","Dừng khẩn, mất 24VDC, sai pha","I0.3.0, I0.3.1, I0.3.2",[],[],["Dừng khẩn: KAU 33-34","24VDC: KA3; kiểm tra D1, T1, D2, U1","Pha: KAR1; kiểm tra Q10"],[],"04, 06, 14");
+
+/* ================= MÃ LỖI THIẾT BỊ CỦA HÃNG ================= */
+const MN={REGEN:"REGEN 6C",MAS:"MAS 4000",ATV:"Biến tần ATV312",BUR:"Đồng hồ Bürkert 8025"};
+const EXT={ATV:["Schneider BBV46385 (05/2016)","https://download.se.com/files?p_Doc_Ref=BBV46385"],BUR:["Bürkert 8025/8035, mục 10.3","https://www.manualsdir.com/manuals/330187/burkert-type-8025-type-se35.html?page=58"]};
+const R1="Đặt lại: sửa xong, ngắt rồi cấp lại điện biến tần",R2="Đặt lại: ngắt rồi cấp lại điện, hoặc qua ngõ vào đặt lại",R3="Tự xóa khi hết nguyên nhân";
+const J="REGEN: biến tần J1 của bơm P6. MAS: biến tần của bơm P2.";
+[["blf","bLF – Lỗi điều khiển phanh",R2,["Không đạt dòng nhả phanh","Chưa cài tần số đóng phanh","Mất một pha đầu ra hoặc công tắc tơ đầu ra hở"],["Kiểm tra dây từ biến tần tới động cơ và cuộn dây động cơ","Kiểm tra cài đặt phanh (Ibr, bEn)"],"107"],
+["crf","CrF – Lỗi mạch nạp trước",R2,["Hỏng rơ le hoặc điện trở nạp trước"],["Thay biến tần"],"107"],
+["eef","EEF – Lỗi bộ nhớ EEPROM",R1,["Lỗi bộ nhớ trong"],["Kiểm tra nhiễu điện từ xung quanh","Thay biến tần"],"107"],
+["if","iF1, iF2, iF3, iF4 – Lỗi bên trong",R1,["iF1: không nhận ra công suất","iF2: bo hiển thị không nhận ra, không tương thích hoặc thiếu","iF3, iF4: lỗi EEPROM"],["Khởi động lại biến tần","Liên hệ Schneider hoặc thay biến tần"],"107"],
+["ocf","oCF, o.CF, oC.F – Quá dòng",R1,["Cài đặt SEt-, drC- sai","Tải hoặc quán tính quá lớn","Kẹt cơ khí","Động cơ chạm đất hoặc ngắn mạch qua trở kháng"],["Kiểm tra cài đặt SEt-, drC-","Kiểm tra công suất động cơ, biến tần và tải","Kiểm tra phần cơ khí"],"108",["Thử quay bơm bằng tay khi đã cắt và khóa nguồn"]],
+["scf","SCF – Ngắn mạch động cơ",R1,["Ngắn mạch hoặc chạm đất ở đầu ra biến tần"],["Kiểm tra cáp từ biến tần tới động cơ và cách điện động cơ","Giảm tần số đóng cắt","Nối cuộn kháng với động cơ"],"108",["REGEN: cáp chống nhiễu W9 từ J1 tới P6. Tháo dây khỏi biến tần trước khi đo cách điện."]],
+["sof","SoF – Quá tốc độ",R2,["Hệ mất ổn định hoặc tải kéo động cơ quay nhanh"],["Kiểm tra thông số động cơ, độ lợi, ổn định","Lắp điện trở hãm","Kiểm tra công suất động cơ, biến tần và tải"],"108"],
+["cnf","CnF – Lỗi mạng trên thẻ truyền thông",R2,["Lỗi truyền thông trên thẻ truyền thông"],["Kiểm tra nhiễu, dây nối, thời gian chờ","Thay thẻ truyền thông"],"108"],
+["cof","CoF – Lỗi CANopen",R2,["Gián đoạn truyền thông trên đường CANopen"],["Kiểm tra đường truyền thông"],"108",["REGEN: kiểm tra cáp CANopen giữa PLC và J1; địa chỉ biến tần là 3 (tờ 08)"]],
+["epf","EPF – Lỗi ngoài",R2,["Tùy tín hiệu người dùng gán"],["Kiểm tra thiết bị gửi tín hiệu lỗi ngoài"],"108"],
+["ilf","iLF – Lỗi liên kết nội bộ",R2,["Biến tần không nhận ra thẻ truyền thông"],["Kiểm tra thẻ có tương thích không","Thay thẻ"],"108"],
+["lff","LFF – Mất tín hiệu 4-20 mA",R2,["Mất tín hiệu đặt 4-20 mA ở ngõ AI3"],["Kiểm tra dây nối ngõ AI3"],"108"],
+["obf","obF – Quá áp khi hãm",R2,["Hãm quá gấp hoặc tải kéo động cơ"],["Tăng thời gian giảm tốc","Lắp điện trở hãm nếu cần","Bật tự chỉnh dốc giảm tốc (brA) nếu phù hợp"],"108"],
+["ohf","oHF – Biến tần quá nóng",R2,["Nhiệt độ biến tần quá cao"],["Kiểm tra tải động cơ, thông gió biến tần và môi trường","Chờ biến tần nguội rồi mới chạy lại"],"108",["REGEN: xem thêm điều hòa tủ M1 và D7"]],
+["olf","oLF – Quá tải động cơ",R2,["Dòng động cơ quá lớn","Cài sai điện trở stato (rSC)"],["Kiểm tra cài đặt dòng nhiệt ItH và tải động cơ","Chờ nguội rồi mới chạy lại","Đo lại rSC"],"109"],
+["opf","oPF – Mất pha động cơ",R2,["Mất một pha đầu ra","Công tắc tơ đầu ra hở","Chưa nối động cơ hoặc động cơ quá nhỏ"],["Kiểm tra dây từ biến tần tới động cơ","Kiểm tra UFr, UnS, nCr và dò lại thông số động cơ (tUn)"],"109"],
+["osf","oSF – Quá điện áp lưới",R2,["Điện áp nguồn quá cao hoặc bị nhiễu"],["Kiểm tra điện áp nguồn"],"109"],
+["phf","PHF – Mất pha nguồn vào",R2,["Cấp nguồn sai hoặc đứt cầu chì","Mất một pha","Tải không cân bằng"],["Kiểm tra đầu nối nguồn và cầu chì","Cấp đủ ba pha rồi đặt lại"],"109",["REGEN: kiểm tra Q0, Q13, KM13 và rơ le pha KAR1","Không tắt chức năng phát hiện mất pha để chạy tiếp"]],
+["slf","SLF – Lỗi Modbus",R2,["Gián đoạn truyền thông Modbus","Màn hình rời đang bật nhưng bị rút"],["Kiểm tra đường truyền thông và dây màn hình rời"],"109"],
+["tnf","tnF – Lỗi dò thông số động cơ",R2,["Động cơ đặc biệt hoặc công suất không phù hợp","Chưa nối động cơ"],["Kiểm tra động cơ đã nối khi dò","Đóng công tắc tơ đầu ra (nếu có) khi dò"],"109"],
+["cff","CFF – Cấu hình sai",R3,["Cấu hình hiện tại không nhất quán","Vừa thêm hoặc bớt thẻ tùy chọn"],["Nạp lại cấu hình đã sao lưu hoặc cấu hình gốc (FCS)"],"110",["Không tự đưa về cấu hình gốc khi chưa có bản ghi thông số cài đặt của máy"]],
+["cfi","CFi – Cấu hình không hợp lệ",R3,["Cấu hình nạp qua cổng nối tiếp không nhất quán"],["Kiểm tra cấu hình đã nạp","Nạp lại cấu hình đúng"],"110"],
+["usf","USF – Thấp áp",R3,["Nguồn yếu hoặc sụt áp thoáng qua","Hỏng điện trở nạp trước"],["Kiểm tra điện áp nguồn (ngưỡng tác động loại 400V: 300 V)","Thay biến tần nếu hỏng mạch nạp trước"],"110",["Khi nút dừng khẩn hoặc KM cắt nguồn biến tần, kiểm tra phần đó trước"]],
+["nst","nSt, FSt – Biến tần không chạy, không có mã lỗi","Không phải mã lỗi",["Ngõ vào dừng tự do (nSt) hoặc dừng nhanh (FSt) chưa có điện","Đang chờ lệnh từ mạng truyền thông"],["Kiểm tra PLC đã gửi lệnh chạy chưa","Màn hình không sáng: kiểm tra nguồn cấp biến tần"],"107",["REGEN: P6 nhận lệnh qua CANopen nên hiện nSt khi chờ PLC là bình thường"]]
+].forEach(x=>fx("ATV","v-"+x[0],x[1],x[2],x[3],x[4],[...(x[6]||[]),J],["J1","P6"],x[5]));
+const BJ="Bộ hiển thị VC1 trên cửa tủ (tờ 05). Ghi lại hệ số K và các cài đặt khi máy đang tốt để nhập lại khi cần.";
+[["3","ERROR 3 – Mất cài đặt người dùng",["Lỗi đọc bộ nhớ"],["Tắt rồi bật lại đồng hồ","Vẫn báo: nhấn ENTER, đồng hồ chạy theo cài đặt mặc định, sau đó cài đặt lại","Lặp lại nhiều lần: gửi nhà cung cấp"],["Cài đặt mặc định có thể làm lưu lượng hiển thị sai. Không dùng số đo cho tới khi cài lại hệ số K."]],
+["4","ERROR 4 – Mất số cộng dồn",["Lỗi đọc bộ nhớ"],["Nhấn ENTER, bộ đếm lấy lại giá trị lúc khởi động gần nhất","Kiểm tra lại số cộng dồn"]],
+["5","ERROR 5 – Mất cài đặt và số cộng dồn",["Lỗi đọc bộ nhớ"],["Nhấn ENTER, đồng hồ về cài đặt mặc định, bộ đếm lấy giá trị lúc khởi động gần nhất","Cài đặt lại và kiểm tra bộ đếm","Lặp lại nhiều lần: gửi nhà cung cấp"]],
+["6","ERROR 6 – Mất số cộng dồn",["Lỗi đọc bộ nhớ"],["Nhấn ENTER, bộ đếm về 0"]],
+["7","ERROR 7 – Mất cài đặt và số cộng dồn",["Lỗi đọc bộ nhớ"],["Nhấn ENTER, bộ đếm về 0","Gửi đồng hồ về nhà cung cấp"]],
+["pwr","PWR FAIL – Nguồn cấp quá thấp",["Điện áp tại đồng hồ dưới 12 V","Trở kháng mạch dòng quá cao"],["Bảo đảm điện áp tại chân đồng hồ từ 12 đến 36 VDC"],["Kiểm tra nguồn 24VDC U1 và dây 4-20 mA về PLC (tờ 14)"]],
+["puh","PU H LIM – Thể tích mỗi xung quá cao",["Thể tích mỗi xung nhân hệ số K lớn hơn 1.000.000"],["Nhập thể tích mỗi xung nhỏ hơn","Kiểm tra hệ số K"]],
+["pul","PU L LIM – Thể tích mỗi xung quá thấp",["Thể tích mỗi xung nhân hệ số K nhỏ hơn 1"],["Nhập thể tích mỗi xung lớn hơn","Kiểm tra hệ số K"]]
+].forEach(x=>fx("BUR","b-"+x[0],x[1],"Màn hình đồng hồ",x[2],x[3],[...(x[4]||[]),BJ],["FT"],"58–59"));
+F.find(f=>f.id==="r-pha").k.push("Rơ le họ RM17 chỉ đóng tiếp điểm khi đúng thứ tự L1-L2-L3 (theo Schneider FA312806)");
+D.J1.f.push("v-ohf","v-olf","v-ocf","v-cof","v-phf","v-usf");D.FT.f.push("b-3","b-pwr");
+
+/* ================= SƠ ĐỒ ================= */
+let view="cn",mode="",sel="";
+const VIEWS=[["cn","Đường dầu và khí"],["dl","Mạch động lực"],["io","Tín hiệu PLC"]];
+const MODES={"":["Không tô",[],""],regen:["Tái tạo dầu",["in","a1","riser","hdr0","hdr","cb","r1","outA","out"],"Dầu từ MAS qua CF4, EV5, xuống cột đất, vào bình xả, qua VM15, CF3, EV11 rồi về MAS."],drain:["Xả dầu",["cb","p1","p2"],"P4 rút dầu dưới đáy cột sang bình đệm qua EV15."],burn:["Đốt đất",["air","hdr","cb","v1","in","by","out"],"P6 hút không khí từ EV12 qua cột và EV13. Dầu MAS đi tắt qua EV4."],fill:["Nạp lại dầu",["t1","riser","hdr0","hdr","cb"],"P5 đẩy dầu từ bình đệm qua EV17 lên lại các cột."]};
+const PIPE={in:"M20 250H100",a1:"M100 250H370",by:"M100 250V300H185V335",outA:"M345 335H185",out:"M185 335H20",riser:"M370 250V70",hdr0:"M370 70H410",hdr:"M410 70H880M560 70V112M640 70V112M720 70V112M800 70V112M880 70V112",
+ ev23:"M500 25V70",air:"M410 25V70",cb:"M560 208V235H880M640 208V235M720 208V235M800 208V235M880 208V535H830",r1:"M750 490H655V440H540V400H345V335",p1:"M750 535H530",p2:"M530 535H430",p3:"M530 535V590H440",
+ t1:"M290 535H60V368H335M355 368H370V250",v1:"M800 470V300H740M690 315H550",v2:"M715 355V450H800",d1:"M325 570V615",d2:"M395 570V615"};
+const g=(id,body,x,y,w,h)=>`<g class="dev${sel===id?" sel":""}" data-d="${id}" tabindex="0" role="button" aria-label="${esc(D[id].name)}">${body}<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/></g>`;
+const valve=(id,x,y,v,lx=0,ly=-15,an="middle")=>{const c=id[0]==="E"?"ev":"vm",p=v?`M${x-10} ${y-13}H${x+10}L${x-10} ${y+13}H${x+10}Z`:`M${x-13} ${y-10}V${y+10}L${x+13} ${y-10}V${y+10}Z`;
+ return g(id,`<path class="s ${c}" d="${p}"/><text x="${x+lx}" y="${y+ly}" text-anchor="${an}">${id}</text>`,x-19,y-(v?17:14),38,v?34:28)};
+const pump=(id,x,y)=>g(id,`<circle class="s" cx="${x}" cy="${y}" r="22"/><path d="M${x-15} ${y}l10 -7v14z" fill="#17353f"/><text x="${x+7}" y="${y+5}" text-anchor="middle">${id}</text>`,x-25,y-25,50,50);
+const filt=(id,x,y)=>g(id,`<path class="s" d="M${x} ${y-17}L${x+17} ${y}L${x} ${y+17}L${x-17} ${y}Z"/><path d="M${x} ${y-14}V${y+14}" stroke="#17353f" stroke-dasharray="3 3"/><text x="${x}" y="${y-22}" text-anchor="middle">${id}</text>`,x-20,y-38,40,58);
+const inst=(id,x,y,t)=>g(id,`<rect class="s" x="${x-28}" y="${y-11}" width="56" height="22" rx="11"/><text class="small" x="${x}" y="${y+4}" text-anchor="middle">${t}</text>`,x-31,y-14,62,28);
+function svgCN(){
+ const cls=MODES[mode][1],air=k=>mode==="burn"&&["air","hdr","cb","v1"].includes(k);
+ const pipes=Object.keys(PIPE).sort((a,b)=>cls.includes(a)-cls.includes(b)).map(k=>`<path class="pipe ${cls.includes(k)?(air(k)?"air":"oil"):""}" d="${PIPE[k]}"/>`).join("");
+ const cols=["C1","C2","C3","C4","C5"].map((c,i)=>g(c,`<rect class="s" x="${532+i*80}" y="112" width="56" height="96" rx="9"/><rect x="${540+i*80}" y="122" width="40" height="76" rx="14" fill="#8b7355"/><text x="${560+i*80}" y="155" text-anchor="middle" style="fill:#fff">RC</text><text class="small" x="${560+i*80}" y="172" text-anchor="middle" style="fill:#fff">${D[c].name.slice(-5)}</text>`,528+i*80,108,64,104)).join("");
+ return `<svg class="d" viewBox="0 0 1040 640" aria-label="Sơ đồ đường dầu và khí REGEN 6C">
+ ${pipes}
+ <text class="small" x="8" y="272">Từ MAS →</text><text class="small" x="8" y="356">← Về MAS</text><text class="small" x="452" y="319">Khí thải ra</text><text class="small" x="418" y="18">Khí vào</text>
+ ${valve("VM1",55,250)}${valve("VM4",140,250)}${filt("CF4",195,250)}${valve("VM18",247,250)}${valve("EV5",335,250)}${inst("T1",100,212,"T vào °C")}${inst("FT",291,212,"L/h")}
+ ${valve("EV4",142,300,0,0,26)}${valve("EV11",250,335,0,0,-15)}${valve("EV12",410,42,1,-18,5,"end")}${valve("EV23",500,42,1,18,5,"start")}${cols}
+ ${g("CN8",`<rect class="s" x="690" y="280" width="50" height="76" rx="8"/><text x="715" y="322" text-anchor="middle">CN8</text>`,686,276,58,84)}${pump("P6",620,315)}${inst("VAC",800,278,"mbar")}
+ ${valve("EV13",800,385,1,18,5,"start")}${valve("EV14",715,395,1,-18,5,"end")}${g("PS3",`<circle class="s" cx="757" cy="428" r="7"/><text class="small" x="757" y="416" text-anchor="middle">PS3</text>`,742,402,30,36)}
+ ${g("POT",`<rect class="s" x="750" y="470" width="80" height="92" rx="9"/><text class="small" x="790" y="555" text-anchor="middle">Bình xả</text>`,747,467,86,98)}
+ ${g("CN7",`<circle class="s" cx="765" cy="490" r="6"/><text class="small" x="776" y="494">CN7 cao</text>`,755,480,70,20)}${g("CN6",`<circle class="s" cx="765" cy="528" r="6"/><text class="small" x="776" y="532">CN6 thấp</text>`,755,518,72,20)}${inst("T2",846,448,"T bình °C")}
+ ${valve("VM15",700,490)}${filt("CF3",598,440)}${valve("VM19",690,535,0,0,28)}${pump("P4",590,535)}${valve("EV15",480,535)}${valve("EV33",480,590,0,0,27)}
+ ${g("TANK",`<rect class="s" x="290" y="430" width="140" height="140" rx="10"/><text x="360" y="505" text-anchor="middle">Bình đệm</text>`,287,427,146,146)}
+ ${g("CN10",`<circle class="s" cx="306" cy="450" r="6"/><text class="small" x="318" y="454">CN10 mức cao</text>`,296,440,110,20)}${g("CN9",`<circle class="s" cx="306" cy="551" r="6"/><text class="small" x="318" y="555">CN9 mức thấp</text>`,296,541,110,20)}
+ ${valve("VM21",325,600,1,-16,5,"end")}${valve("VM20",395,600,1,-16,5,"end")}${valve("VM22",245,535)}${pump("P5",180,535)}${valve("VM23",110,535)}${valve("EV17",60,440,1,18,5,"start")}
+ <rect x="938" y="70" width="94" height="330" rx="8" fill="#f3f7f8" stroke="#cbd5d9"/><text class="small" x="985" y="90" text-anchor="middle">Van cụm cột</text>
+ ${["EV40","EV41","EV42","EV43","EV44"].map((v,i)=>valve(v,985,130+i*60)).join("")}</svg>`;
+}
+function svgDL(){
+ const box=(id,x,y,a,b,w=86)=>g(id,`<rect class="s" x="${x-w/2}" y="${y}" width="${w}" height="40" rx="5"/><text x="${x}" y="${y+17}" text-anchor="middle">${a}</text><text class="small" x="${x}" y="${y+32}" text-anchor="middle">${b}</text>`,x-w/2-3,y-3,w+6,46);
+ const ln=d=>`<path class="pipe" style="stroke-width:2.5;stroke:#5b727b" d="${d}"/>`;
+ const f=[["Q11","2,5A","KM11","9A",null,"P4","0,75 kW"],["Q12","2,5A","KM12","9A",null,"P5","0,75 kW"],["Q13","25A","KM13","12A","J1","P6","5,5 kW"],["Q17","16A","KM17","9A",null,"IG1","Mồi lửa 1"],["Q18","16A","KM18","9A",null,"IG2","Mồi lửa 2"],["Q21","4A","KM21","9A",null,"M7","Nén khí"],["Q22","2,5A","KM22","9A",null,"M8","Quạt"]];
+ let s=ln("M70 60V90M20 90H1180");s+=box("Q0",70,20,"Q0","63A");
+ f.forEach((r,i)=>{const x=65+i*98;s+=ln(`M${x} 90V380`)+box(r[0],x,115,r[0],r[1])+box(r[2],x,190,r[2],r[3])+(r[4]?box("J1",x,265,"J1","Biến tần"):"")+box(r[5],x,345,{IG1:"CH11–31",IG2:"CH41–61",M8:"M8, M9"}[r[5]]||r[5],r[6])});
+ s+=ln("M751 90V230")+box("Q10",751,115,"Q10","2A")+box("KAR1",751,190,"KAR1","Rơ le pha");
+ s+=ln("M898 90V250M849 270V250H947V270")+box("D6",898,115,"D6","10A")+box("T2X",898,190,"T2","230V 3kVA")+box("D7",849,270,"D7, M1","Điều hòa")+box("D4",947,270,"D4, D5","Ổ cắm, đèn");
+ s+=ln("M1094 90V250M1045 270V250H1143V270M1045 310V365M1143 310V440M1045 330H1094V420H1045V435")+box("D1",1094,115,"D1","4A")+box("T1X",1094,190,"T1","630VA")+box("D2",1045,270,"D2","230VAC")+box("D3",1143,270,"D3","24VAC")+box("U1",1045,350,"U1","24VDC")+box("U12",1045,435,"Nguồn","12VDC")+box("KAU",1143,435,"KAU","Rơ le dừng");
+ s+=`<text x="22" y="440">Mạch dừng khẩn</text>`+ln("M108 480H1143V475")+box("AU",65,460,"AU","Nút dừng")+`<text class="small" x="130" y="472">AU nhả → KAU mất điện → dây 08 (24VAC) mất → mọi KM và cuộn van EV nhả</text>`+box("PLC",65,530,"PLC","M340")+box("X8",180,530,"X8/X9","Nối MAS")+box("A3",295,530,"A3","Báo khói");
+ return `<svg class="d" viewBox="0 0 1200 590" aria-label="Sơ đồ một sợi mạch động lực REGEN 6C">${s}</svg>`;
+}
+function draw(){
+ $("#views").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" aria-pressed="${view===v[0]}">${v[1]}</button>`).join("");
+ let h="";
+ if(view==="cn"){h=`<div class="bar"><span class="mut">Tô dòng chảy:</span><div class="seg" id="modes">${Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${mode===k}">${v[0]}</button>`).join("")}</div></div><p class="mut" id="mt">${mode?MODES[mode][2]+(mode==="burn"?" Theo thông báo trên ảnh màn hình.":" Đường đi suy ra từ sơ đồ ống, chưa có tài liệu xác nhận từng van."):"Rê chuột hoặc chạm vào thiết bị để xem chức năng. Sơ đồ không hiển thị trạng thái thật của máy."}</p><div class="scroll">${svgCN()}</div><p class="mut">Vẽ lại theo ảnh màn hình HMI. Van xanh lam: tự động (EV). Van xám: thao tác tay (VM).</p><p class="mut" style="margin:8px 0 0">Van tay có trong tài liệu nhưng không có trên màn hình:</p><div class="chips">${["VM2","VM5","VM17","VM24","VM31"].map(chip).join("")}</div>`}
+ else if(view==="dl")h=`<p class="mut">Sơ đồ một sợi rút gọn từ bản vẽ 176 066, tờ 03–05. Không dùng thay bản vẽ gốc khi đấu nối.</p><div class="scroll">${svgDL()}</div>`;
+ else h=`<p class="mut">Bấm vào tên thiết bị để xem chi tiết. I: tín hiệu vào, Q: lệnh ra, IW: tín hiệu tương tự.</p><div class="scroll"><table><thead><tr><th>Địa chỉ</th><th>Tín hiệu</th><th>Thiết bị</th></tr></thead><tbody>${IO.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]?chip(r[2]):""}</td></tr>`).join("")}</tbody></table></div>`;
+ $("#canvas").innerHTML=h;
+}
+const lab=id=>({TANK:"Bình đệm",POT:"Bình xả",T1:"T dầu vào",T2:"T bình xả",FT:"Lưu lượng",VAC:"Áp suất hút",T1X:"T1",T2X:"T2",U12:"Nguồn 12V",IG1:"Mồi lửa 1",IG2:"Mồi lửa 2",M8:"M8, M9",X8:"X8/X9",C1:"Cột đất"}[id]||id);
+const chip=id=>`<button data-go="${id}">${esc(lab(id))}</button>`;
+function info(id){
+ sel=id;const d=D[id];$$(".dev").forEach(e=>e.classList.toggle("sel",e.dataset.d===id));
+ if(!d){$("#info").innerHTML=`<h3>Thông tin thiết bị</h3><p class="mut">Chọn một thiết bị trên sơ đồ để xem chức năng, mạch điện và các lỗi liên quan.</p>`;return}
+ const fs=(d.f||[]).map(i=>F.find(x=>x.id===i)).filter(Boolean);
+ $("#info").innerHTML=`<h3>${esc(d.name)}</h3><span class="tag">${esc(d.kind)}</span><dl><dt>Chức năng</dt><dd>${esc(d.fn)}</dd>
+ ${d.st?`<dt>Trạng thái trước khi tái sinh đất (HDSD)</dt><dd><span class="tag ${d.st==="MỞ"?"o":"b"}">${d.st}</span></dd>`:""}
+ ${d.elec?`<dt>Mạch điện</dt><dd><ul>${d.elec.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></dd>`:""}</dl>
+ ${d.note?`<div class="note">${esc(d.note)}</div>`:""}
+ ${fs.length?`<dl><dt>Lỗi liên quan</dt></dl><div class="chips">${fs.map(x=>`<button data-fault="${x.id}">${esc(x.n)}</button>`).join("")}</div>`:""}
+ <dl><dt>Nguồn</dt><dd class="mut">${d.src.join(", ")}</dd></dl><p style="margin-top:12px"><button data-rem="${id}">Đặt nhắc kiểm tra</button></p>`;
+}
+function goDev(id){if(PIPEDEV().includes(id))view="cn";else if(DLDEV.includes(id))view="dl";tab("so");sel=id;draw();info(id);if(innerWidth<=1000)$("#info").scrollIntoView()}
+const PIPEDEV=()=>Object.keys(D).filter(i=>/^(EV|VM|CN|CF|C\d)/.test(i)||["P4","P5","P6","T1","T2","FT","VAC","PS3","POT","TANK"].includes(i));
+const DLDEV=Object.keys(D).filter(i=>!PIPEDEV().includes(i));
+
+/* ================= LƯU TRỮ ================= */
+const KEY="regen6c_v1",AK="regen6c_app",pkey=id=>KEY+"_p_"+id;
+let A=loadA(),me=null,pj=null;
+const DEF=()=>({inc:[],oil:[],concl:"",logs:[],ses:null,rem:[],alerts:[],hist:[],set:{slot:60,logOn:true,logMin:60,chkOn:true,chkMin:120,phaseOn:true,sound:true},auto:{}});
+let S=DEF();
+function load(k=pj&&pkey(pj.id)){try{const x=k?JSON.parse(localStorage.getItem(k)):null,d=DEF();return x?{...d,...x,set:{...d.set,...x.set}}:d}catch(e){return DEF()}}
+function save(){if(!pj)return false;try{localStorage.setItem(pkey(pj.id),JSON.stringify(S));return true}catch(e){toast("Không lưu được: trình duyệt chặn hoặc hết chỗ lưu. Hãy sao lưu dữ liệu.");return false}}
+addEventListener("storage",e=>{if(e.key===AK)syncA();if(pj&&e.key===pkey(pj.id)){S=load();ses();logViews();remViews();alerts();incView();oilView()}});
+let tt;function toast(m){$("#toast").textContent=m;$("#toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("#toast").hidden=true,4000)}
+
+/* ================= CA VẬN HÀNH ================= */
+const PH={cho:"Chờ",regen:"Tái tạo dầu",drain:"Xả dầu",burn:"Đốt đất",cool:"Làm nguội",fill:"Nạp lại dầu"};
+const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return `${Math.floor(m/60)}g${pad(m%60)}p`};
+function ses(){
+ $("#ses").innerHTML=S.ses?`<span>Đang chạy <span id="el">${dur(Date.now()-S.ses.at)}</span></span><select id="sp" aria-label="Giai đoạn">${opts(PH,S.ses.ph)}</select><button id="se">Kết thúc ca</button>`:`<button id="sb">Bắt đầu ca vận hành</button>`;
+}
+function setPhase(p){const n=Date.now();S.ses.ph=p;S.ses.phAt=n;S.auto.ph=[];S.alerts=S.alerts.filter(a=>a.src!=="ph");
+ if(p==="drain")S.auto.ph=[{at:n+15*6e4,t:"Đã đủ 15 phút xả dầu. Kiểm tra cột đã hết dầu trước khi đốt."}];
+ if(p==="burn")S.auto.ph=[{at:n+11*36e5,t:"Đã đốt 11 giờ (mốc sớm theo HDSD). Kiểm tra nhiệt độ các cột."},{at:n+13*36e5,t:"Đã đốt 13 giờ (mốc muộn theo HDSD). Kiểm tra máy đã chuyển sang làm nguội."}];
+ if(p==="cool")S.auto.ph=[{at:n+36e5,every:60,t:"Kiểm tra nhiệt độ cột. Chỉ nạp dầu khi còn 70–80°C."}];}
+
+/* ================= NHẬT KÝ ================= */
+const FIELD={REGEN:[["tin","Nhiệt độ dầu vào","°C"],["flow","Lưu lượng","L/h"],["hz","Tần số P6","Hz"],["vac","Áp suất hút","mbar"],["tpot","Nhiệt độ bình xả","°C"],["ncol","Số cụm cột hoạt động",""],["tcol","Nhiệt độ cột cao nhất","°C"]],
+ MAS:[["flow","Lưu lượng","L/h"],["t1","Nhiệt độ gia nhiệt","°C"],["tin","Nhiệt độ dầu vào","°C"],["tout","Nhiệt độ dầu ra","°C"],["ppm","Hàm lượng nước","ppm"],["vac","Chân không","mbar"],["ps1","Áp suất PS1","bar"]]};
+function check(l){const w={},v=l.v,has=k=>typeof v[k]==="number";
+ if(l.m==="REGEN"){
+  if(has("tin")){if(v.tin>80)w.tin="Dầu vào trên 80°C";else if(l.ph==="regen"&&(v.tin<65||v.tin>70))w.tin="Dầu vào ngoài 65–70°C"}
+  if(l.ph==="regen"&&has("flow")&&(v.flow<1500||v.flow>3000))w.flow="Lưu lượng ngoài 1.500–3.000 L/h";
+  if(has("tcol")&&v.tcol>800)w.tcol="Cột trên 800°C";
+  if(l.ph==="fill"&&has("tcol")&&v.tcol>80)w.tcol="Cột còn trên 80°C, chưa đủ điều kiện nạp dầu";
+  if(l.cf3==="tac")w.cf3="Lọc CF3 báo tắc";if(l.cf4==="tac")w.cf4="Lọc CF4 báo tắc";
+ }else{
+  if(has("t1")&&v.t1>85)w.t1="Gia nhiệt trên 85°C";
+  if(has("ppm")&&v.ppm>=15)w.ppm="Nước từ 15 ppm trở lên, có thể làm hỏng đất lọc";
+  if(has("vac")&&v.vac>5)w.vac="Chân không trên 5 mbar";
+  if(has("ps1")&&v.ps1>4)w.ps1="Áp suất trên 4 bar";
+  if(has("flow")&&v.flow>4200)w.flow="Lưu lượng trên 4.200 L/h";
+ }return w}
+let edit=null,fmach="REGEN";
+const num=s=>{s=String(s).trim().replace(/\s/g,"");if(!s)return null;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");s=s.replace(",",".");return /^-?\d+(\.\d+)?$/.test(s)?+s:NaN};
+const fmt=n=>typeof n==="number"?String(n).replace(".",","):"";
+function form(pre){
+ const l=edit?S.logs.find(x=>x.id===edit):null,n=pre||new Date(),d=l?new Date(l.t):n;if(l)fmach=l.m;
+ const last=S.logs.filter(x=>x.m===fmach).sort((a,b)=>b.t-a.t)[0];
+ $("#ftitle").textContent=l?"Sửa bản ghi "+show(l.t):"Nhập số liệu";
+ $("#lf").innerHTML=`<div class="form"><label>Máy<select name="m">${opts({REGEN:"REGEN 6C",MAS:"MAS 4000 TEC"},fmach)}</select></label><label>Ngày<input type="date" name="d" required value="${dstr(d)}"></label><label>Giờ<input type="time" name="h" required value="${tstr(d)}"></label>
+ <label>Giai đoạn<select name="ph">${opts(fmach==="REGEN"?PH:{off:"Off-line",on:"Online",regen:"Chạy cùng REGEN",cho:"Chờ"},l?l.ph:(fmach==="REGEN"&&S.ses?S.ses.ph:last?.ph))}</select></label>
+ ${FIELD[fmach].map(f=>`<label>${f[1]}${f[2]?` (${f[2]})`:""}<input name="${f[0]}" inputmode="decimal" autocomplete="off" value="${l?fmt(l.v[f[0]]):""}"></label>`).join("")}
+ ${["cf3","cf4"].filter(()=>fmach==="REGEN").map(c=>`<label>Lọc ${c.toUpperCase()}<select name="${c}">${opts({"":"Chưa kiểm tra",ok:"Bình thường",tac:"Báo tắc"},l?l[c]:"")}</select></label>`).join("")}
+ <label>Người ghi<input name="who" readonly value="${esc(l?l.who:me?.name)}"></label><label>Vị trí, máy biến áp<input name="loc" value="${esc(l?l.loc:last?.loc||[pj?.station,pj?.mba].filter(Boolean).join(", "))}"></label>
+ <label class="wide">Ghi chú<textarea name="note" rows="2">${esc(l?.note||"")}</textarea></label></div>
+ <div class="bar" style="margin:12px 0 0"><button class="pri">${l?"Lưu thay đổi":"Lưu số liệu"}</button>${l?`<button type="button" id="fx">Hủy sửa</button>`:""}<span id="ferr" role="alert" style="color:var(--bad)"></span></div>`;
+}
+$("#lf").addEventListener("change",e=>{if(e.target.name==="m"&&!edit){fmach=e.target.value;const f=$("#lf");form(new Date(f.d.value+"T"+f.h.value))}});
+$("#lf").addEventListener("submit",e=>{e.preventDefault();const f=e.target.elements,v={};let bad="";
+ FIELD[fmach].forEach(k=>{const n=num(f[k[0]].value);if(Number.isNaN(n)){bad=bad||`${k[1]}: chỉ nhập số.`;f[k[0]].focus()}else if(n!==null)v[k[0]]=n});
+ if(!bad&&!Object.keys(v).length&&!f.note.value.trim()&&!f.cf3?.value&&!f.cf4?.value)bad="Nhập ít nhất một số liệu hoặc ghi chú.";
+ const t=new Date(f.d.value+"T"+f.h.value).getTime();if(!bad&&t>Date.now()+6e4)bad="Thời điểm ghi đang ở tương lai.";
+ if(bad){$("#ferr").textContent=bad;return}
+ const l={id:edit||uid(),m:fmach,t,ph:f.ph.value,v,cf3:f.cf3?.value||"",cf4:f.cf4?.value||"",who:f.who.value.trim(),loc:f.loc.value.trim(),note:f.note.value.trim()};
+ const old=edit;if(edit)l.ed={n:me.name,t:Date.now()};if(edit)S.logs=S.logs.map(x=>x.id===edit?l:x);else{S.logs.push(l);S.auto.log=Date.now()+S.set.logMin*6e4;S.alerts=S.alerts.filter(a=>a.src!=="log")}
+ if(!save()){S=load();return}edit=null;$("#dd").value=dstr(new Date(t));form();logViews();alerts();const w=Object.values(check(l));toast((old?"Đã cập nhật.":"Đã lưu số liệu.")+(w.length?" Cần chú ý: "+w.join("; "):""))});
+const phn=l=>(l.m==="REGEN"?PH:{off:"Off-line",on:"Online",regen:"Chạy cùng REGEN",cho:"Chờ"})[l.ph]||"";
+const cells=(l,m)=>{const w=check(l);return FIELD[m].map(f=>`<td class="n ${w[f[0]]?"bad":""}"${w[f[0]]?` title="${w[f[0]]}"`:""}>${fmt(l.v[f[0]])}${w[f[0]]?" ⚠":""}</td>`).join("")};
+const heads=m=>FIELD[m].map(f=>`<th>${f[1]}${f[2]?"<br>"+f[2]:""}</th>`).join("");
+function logViews(){
+ const day=$("#dd").value||dstr(new Date()),step=S.set.slot,base=new Date(day+"T00:00"),now=Date.now();$("#di").value=step;
+ const L=S.logs.filter(l=>l.m===fmach&&dstr(new Date(l.t))===day).sort((a,b)=>a.t-b.t);let h="";
+ for(let k=0;k<1440;k+=step){const a=new Date(base);a.setMinutes(k);const lab=tstr(a),r=L.filter(l=>{const d=new Date(l.t),m=d.getHours()*60+d.getMinutes();return m>=k&&m<k+step});
+  if(r.length)r.forEach(l=>{h+=`<tr><td class="n">${tstr(new Date(l.t))}</td><td>${phn(l)}</td>${cells(l,fmach)}<td>${esc(l.who)}</td><td>${esc(l.note)}</td></tr>`});
+  else if(a<=now)h+=`<tr class="miss"><td class="n">${lab}</td><td colspan="${FIELD[fmach].length+3}">Chưa ghi <button class="link noprint" data-slot="${a.getTime()}">Nhập số liệu</button></td></tr>`}
+ $("#day").innerHTML=`<p><b>${esc(pj?.name)}</b><br>${esc(pj?.addr)}</p><p class="mut">${fmach==="REGEN"?"REGEN 6C":"MAS 4000 TEC"}, ngày ${day.split("-").reverse().join("/")}. Đổi máy ở phần nhập số liệu.</p><table><thead><tr><th>Giờ</th><th>Giai đoạn</th>${heads(fmach)}<th>Người ghi</th><th>Ghi chú</th></tr></thead><tbody>${h||`<tr><td colspan="${FIELD[fmach].length+4}">Ngày này chưa tới.</td></tr>`}</tbody></table>`;
+ const q=found();$("#hc").textContent=q.length+" bản ghi";
+ $("#hist").innerHTML=q.length?`<table><thead><tr><th>Thời điểm</th><th>Máy</th><th>Giai đoạn</th><th>Số liệu</th><th>Người ghi</th><th>Vị trí, ghi chú</th><th></th></tr></thead><tbody>${q.slice(0,300).map(l=>{const w=Object.values(check(l));return `<tr><td class="n">${show(l.t)}</td><td>${l.m}</td><td>${phn(l)}</td><td>${FIELD[l.m].filter(f=>f[0]in l.v).map(f=>`${f[1]}: <b>${fmt(l.v[f[0]])}</b> ${f[2]}`).join(", ")}${w.length?`<br><span class="tag b">${w.join("; ")}</span>`:""}</td><td>${esc(l.who)}${l.ed?`<br><span class="mut">Sửa: ${esc(l.ed.n)}, ${show(l.ed.t)}</span>`:""}</td><td>${esc([l.loc,l.note].filter(Boolean).join(". "))}</td><td class="n"><button class="link" data-ed="${l.id}">Sửa</button> <button class="link danger" data-del="${l.id}">Xóa</button></td></tr>`}).join("")}</tbody></table>${q.length>300?`<p class="mut">Đang hiện 300 bản ghi mới nhất. Thu hẹp ngày hoặc xuất CSV để xem hết.</p>`:""}`:`<p>Không có bản ghi nào khớp.</p>`;
+}
+function found(){const a=$("#h1").value,b=$("#h2").value,q=norm($("#hq").value);return S.logs.filter(l=>{const d=dstr(new Date(l.t));return(!a||d>=a)&&(!b||d<=b)&&(!q||norm(l.who+" "+l.loc+" "+l.note+" "+l.m+" "+phn(l)).includes(q))&&(!$("#hb").checked||Object.keys(check(l)).length)}).sort((x,y)=>y.t-x.t)}
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"du-an";
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+$("#csv").onclick=()=>{const q=found();if(!q.length)return toast("Không có bản ghi để xuất.");const keys=[...new Map([...FIELD.REGEN,...FIELD.MAS].map(f=>[f[0],f[0]==="vac"?["vac","Áp suất hút / chân không","mbar"]:f])).values()];
+ const c=s=>{s=String(s??"");if(/^[=+\-@]/.test(s)&&!/^-?\d+(,\d+)?$/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+ const cf={ok:"Bình thường",tac:"Báo tắc"};
+ const rows=[["Dự án","Địa chỉ","Thời điểm","Máy","Giai đoạn",...keys.map(k=>k[1]+(k[2]?` (${k[2]})`:"")),"CF3","CF4","Cần chú ý","Người ghi","Vị trí","Ghi chú"],...q.map(l=>[pj.name,pj.addr,show(l.t),l.m,phn(l),...keys.map(k=>fmt(l.v[k[0]])),cf[l.cf3],cf[l.cf4],Object.values(check(l)).join("; "),l.who,l.loc,l.note])];
+ dl(`nhat-ky-${slug(pj.name)}-${dstr(new Date())}.csv`,"\ufeff"+rows.map(r=>r.map(c).join(";")).join("\r\n"),"text/csv")};
+$("#bk").onclick=backup;
+$("#rs").onclick=()=>$("#rf").click();
+$("#rf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!==KEY||!Array.isArray(j.logs))throw 0;
+ if(j.project&&j.project.id!==pj.id&&!confirm(`File này thuộc dự án "${j.project.name}". Vẫn thêm vào dự án "${pj.name}"?`))return;
+ const okL=j.logs.filter(l=>l&&/^\w+$/.test(l.id)&&FIELD[l.m]&&Number.isFinite(l.t)&&l.v&&typeof l.v==="object"&&Object.values(l.v).every(Number.isFinite));
+ const okR=(j.rem||[]).filter(r=>r&&/^\w+$/.test(r.id)&&["once","every","daily"].includes(r.k)&&Number.isFinite(r.next));
+ const mg=(a,b)=>[...new Map([...b,...a].map(x=>[x.id,x])).values()],n=S.logs.length;S.logs=mg(S.logs,okL);S.rem=mg(S.rem,okR);if(!S.hist.length&&Array.isArray(j.hist))S.hist=j.hist.slice(0,200);const nx=await restoreX(j,mg);if(save()){logViews();remViews();incView();oilView();faults();toast(`Đã thêm ${S.logs.length-n} bản ghi, ${nx[0]} sự cố, ${nx[1]} BBTN.`+(nx[2]?` ${nx[2]} file đính kèm không khôi phục được.`:""))}}catch(x){toast("File không đúng định dạng sao lưu của ứng dụng này.")}};
+["h1","h2","hq","hb"].forEach(i=>$("#"+i).addEventListener("input",logViews));$("#dd").onchange=logViews;$("#di").onchange=e=>{S.set.slot=+e.target.value;save();logViews()};$("#pr").onclick=()=>print();
+
+/* ================= NHẮC VIỆC ================= */
+let remEd=null;
+const nextDaily=(hm,from=Date.now())=>{const [h,m]=hm.split(":"),d=new Date(from);d.setHours(+h,+m,0,0);if(d<=from)d.setDate(d.getDate()+1);return d.getTime()};
+const rdesc=r=>r.k==="once"?"Một lần":r.k==="daily"?"Hằng ngày lúc "+r.hm:`Mỗi ${r.min} phút`;
+function remForm(pre){const r=remEd?S.rem.find(x=>x.id===remEd):null,k=r?.k||"once",d=new Date(r?r.next:Date.now()+36e5);
+ $("#rtitle").textContent=r?"Sửa nhắc việc":"Thêm nhắc việc";
+ $("#rform").innerHTML=`<div class="form"><label class="wide">Nội dung<input name="t" required maxlength="200" value="${esc(r?.t||pre||"")}" placeholder="Ví dụ: Kiểm tra lọc CF3"></label><label>Kiểu nhắc<select name="k">${opts({once:"Một lần",every:"Lặp theo phút",daily:"Hằng ngày"},k)}</select></label>
+ <label data-k="once">Thời điểm<input type="datetime-local" name="at" value="${dstr(d)}T${tstr(d)}"></label><label data-k="every">Lặp mỗi (phút)<input type="number" name="min" min="1" max="10080" value="${r?.min||60}"></label><label data-k="daily">Giờ<input type="time" name="hm" value="${r?.hm||"08:00"}"></label></div>
+ <div class="bar" style="margin:12px 0 0"><button class="pri">${r?"Lưu thay đổi":"Thêm nhắc việc"}</button>${r?`<button type="button" id="rx">Hủy sửa</button>`:""}<span id="rerr" role="alert" style="color:var(--bad)"></span></div>`;kvis()}
+const kvis=()=>{const k=$("#rform").elements.k.value;$$("#rform [data-k]").forEach(e=>e.hidden=e.dataset.k!==k)};
+$("#rform").addEventListener("change",e=>{if(e.target.name==="k")kvis()});
+$("#rform").addEventListener("submit",e=>{e.preventDefault();const f=e.target.elements,k=f.k.value,r={id:remEd||uid(),t:f.t.value.trim(),k,on:true};const er=m=>$("#rerr").textContent=m;
+ if(!r.t)return er("Nhập nội dung nhắc.");
+ if(k==="once"){r.next=new Date(f.at.value).getTime();if(!(r.next>Date.now()))return er("Chọn thời điểm sau hiện tại.")}
+ if(k==="every"){r.min=Math.floor(+f.min.value);if(!(r.min>=1))return er("Nhập số phút từ 1 trở lên.");r.next=Date.now()+r.min*6e4}
+ if(k==="daily"){if(!f.hm.value)return er("Chọn giờ nhắc.");r.hm=f.hm.value;r.next=nextDaily(r.hm)}
+ S.rem=remEd?S.rem.map(x=>x.id===remEd?r:x):[...S.rem,r];remEd=null;if(save())toast("Đã đặt nhắc lúc "+show(r.next));askPerm();remForm();remViews()});
+function askPerm(){try{if("Notification"in window&&Notification.permission==="default")Promise.resolve(Notification.requestPermission()).then(autoView).catch(()=>{})}catch(e){}}
+function autoView(){const s=S.set,p=("Notification"in window)?Notification.permission:"none";
+ $("#auto").innerHTML=`<h3>Nhắc tự động</h3><p class="mut">Hoạt động khi đã bấm "Bắt đầu ca vận hành". ${S.ses?`<span class="tag o">Ca đang chạy</span>`:`<span class="tag w">Chưa có ca</span>`}</p>
+ <div class="stack"><label class="chk"><input type="checkbox" data-s="logOn"${s.logOn?" checked":""}>Nhắc ghi số liệu mỗi<input type="number" min="5" max="1440" data-n="logMin" value="${s.logMin}" style="width:84px;height:auto" aria-label="Số phút nhắc ghi số liệu">phút</label>
+ <label class="chk"><input type="checkbox" data-s="chkOn"${s.chkOn?" checked":""}>Nhắc đi kiểm tra thiết bị mỗi<input type="number" min="5" max="1440" data-n="chkMin" value="${s.chkMin}" style="width:84px;height:auto" aria-label="Số phút nhắc kiểm tra thiết bị">phút</label>
+ <label class="chk"><input type="checkbox" data-s="phaseOn"${s.phaseOn?" checked":""}>Nhắc theo giai đoạn: xả dầu 15 phút, đốt 11 và 13 giờ, làm nguội mỗi giờ</label>
+ <label class="chk"><input type="checkbox" data-s="sound"${s.sound?" checked":""}>Phát âm thanh</label></div>
+ <p class="mut" style="margin-top:12px">Mốc 15 phút, 11–13 giờ lấy từ HDSD. Chu kỳ ghi số liệu và kiểm tra là giá trị gợi ý, hãy đặt theo quy định đơn vị.</p>
+ <div class="note">Phải đăng nhập, mở đúng dự án này trong trình duyệt và máy tính không ngủ thì mới nhắc đúng giờ. Đây không phải hệ thống cảnh báo an toàn của máy.</div>
+ <div class="bar" style="margin:0"><button id="ts">Thử nhắc</button>${p==="default"?`<button id="np">Cho phép thông báo Windows</button>`:`<span class="mut">Thông báo Windows: ${p==="granted"?"đã bật":"không dùng được, ứng dụng sẽ nhắc trong trang"}</span>`}</div>`}
+function remViews(){autoView();
+ $("#rlist").innerHTML=`<h3>Danh sách nhắc việc</h3>`+(S.rem.length?`<div class="scroll"><table><tbody>${[...S.rem].sort((a,b)=>b.on-a.on||a.next-b.next).map(r=>`<tr><td><b>${esc(r.t)}</b><br><span class="mut">${rdesc(r)}${r.on?". Lần tới "+show(r.next):". Đang tắt"}</span></td><td class="n"><button class="link" data-rt="${r.id}">${r.on?"Tắt":"Bật"}</button><button class="link" data-re="${r.id}">Sửa</button><button class="link danger" data-rd="${r.id}">Xóa</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="mut">Chưa có nhắc việc nào do bạn đặt.</p>`);
+ $("#rhist").innerHTML=`<h3>Đã kiểm tra gần đây</h3>`+(S.hist.length?`<div class="scroll"><table><thead><tr><th>Hoàn thành</th><th>Nội dung</th><th>Người làm</th><th>Đến hạn</th></tr></thead><tbody>${S.hist.slice(0,30).map(h=>`<tr><td class="n">${show(h.done)}</td><td>${esc(h.t)}</td><td>${esc(h.by)}</td><td class="n">${show(h.at)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mut">Việc bạn bấm "Đã làm" sẽ được lưu ở đây.</p>`)}
+$("#auto").addEventListener("change",e=>{const t=e.target;if(t.dataset.s){S.set[t.dataset.s]=t.checked;if(!t.checked)S.alerts=S.alerts.filter(a=>a.src!=={logOn:"log",chkOn:"chk",phaseOn:"ph"}[t.dataset.s])}
+ if(t.dataset.n){const n=Math.floor(+t.value);S.set[t.dataset.n]=n>=5?Math.min(n,1440):60}armAuto();save();autoView();alerts()});
+function armAuto(){const n=Date.now();S.auto.log=n+S.set.logMin*6e4;S.auto.chk=n+S.set.chkMin*6e4}
+function fire(t,src,at){if(S.alerts.some(a=>a.src===src&&a.t===t))return;S.alerts.push({id:uid(),t,src,at,due:0});
+ try{if("Notification"in window&&Notification.permission==="granted"){const n=new Notification("REGEN 6C: đến giờ kiểm tra",{body:t});n.onclick=()=>{focus();n.close()}}}catch(e){}}
+function tick(){if(!pj)return;const n=Date.now();let ch=false;
+ S.rem.forEach(r=>{if(r.on&&r.next<=n){fire(r.t,r.id,r.next);ch=true;if(r.k==="once")r.on=false;else if(r.k==="daily")r.next=nextDaily(r.hm,n);else r.next+=Math.ceil((n-r.next+1)/(r.min*6e4))*r.min*6e4}});
+ if(S.ses){const s=S.set;if(s.logOn&&S.auto.log<=n){fire("Ghi số liệu vận hành khung giờ này","log",S.auto.log);S.auto.log=n+s.logMin*6e4;ch=true}
+  if(s.chkOn&&S.auto.chk<=n){fire("Kiểm tra máy: nhiệt độ, lưu lượng, áp suất hút, lọc CF3 và CF4, mức các bình, rò dầu, bẫy than hoạt tính","chk",S.auto.chk);S.auto.chk=n+s.chkMin*6e4;ch=true}
+  if(s.phaseOn)(S.auto.ph||[]).forEach(p=>{if(p.at&&p.at<=n){fire(p.t,"ph",p.at);p.at=p.every?n+p.every*6e4:0;ch=true}})
+  if($("#el"))$("#el").textContent=dur(n-S.ses.at)}
+ if(ch){save();remViews()}alerts()}
+let akey="",ac,lastBeep=0;
+function alerts(){const n=Date.now(),a=S.alerts.filter(x=>x.due<=n),k=a.map(x=>x.id).join();
+ if(k!==akey){akey=k;$("#alerts").innerHTML=a.slice(0,3).map(x=>`<div class="al"><b>${esc(x.t)}</b><div class="mut">Đến hạn ${show(x.at)}</div><div class="bar"><button class="pri" data-ok="${x.id}">Đã làm</button><button data-sn="${x.id}">Nhắc lại sau 10 phút</button>${x.src==="log"?`<button data-gl="1">Nhập số liệu</button>`:""}</div></div>`).join("")+(a.length>3?`<div class="al">Còn ${a.length-3} việc khác đến hạn</div>`:"")}
+ document.title=(a.length?`(${a.length}) `:"")+"Quản lý vận hành REGEN 6C";
+ if(a.length&&S.set.sound&&n-lastBeep>2e4){lastBeep=n;beep()}}
+function beep(){try{ac=ac||new AudioContext();if(ac.state==="suspended")ac.resume();[0,.3,.6].forEach(o=>{const s=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+o;s.frequency.value=880;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.22);s.connect(v).connect(ac.destination);s.start(t);s.stop(t+.24)})}catch(e){}}
+
+/* ================= TRA LỖI ================= */
+let fm="";
+function faults(open){const q=norm($("#fq").value).split(/\s+/).filter(Boolean);
+ $("#fm").innerHTML=[["","Tất cả"],["REGEN","REGEN 6C"],["MAS","MAS 4000"],["ATV","Biến tần"],["BUR","Đồng hồ lưu lượng"]].map(x=>`<button data-fm="${x[0]}" aria-pressed="${fm===x[0]}">${x[1]}</button>`).join("");
+ const L=F.filter(f=>(!fm||f.m===fm)&&q.every(w=>norm([f.n,f.sig,f.m,MN[f.m],f.c,f.a,f.k,f.dv.map(lab)].join(" ")).includes(w)));
+ $("#fc").textContent=L.length+" lỗi";const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+ $("#fl").innerHTML=L.map(f=>{const x=EXT[f.m],s=x?"sổ tay hãng":"HDSD";return `<details class="fx" id="f-${f.id}"${open===f.id||L.length===1?" open":""}><summary><b>${esc(f.n)}</b><span class="tag">${MN[f.m]}</span><span class="mut">${esc(f.sig)}</span>${f.a.length?`<span class="tag o">Có hướng dẫn xử lý</span>`:`<span class="tag w">Chỉ có bản vẽ</span>`}</summary><div class="in"><div>${f.c.length?`<h4>Nguyên nhân theo ${s}</h4>${ul(f.c)}`:""}${f.a.length?`<h4>Xử lý theo ${s}</h4>${ul(f.a)}`:`<h4>Xử lý theo HDSD</h4><p>Tài liệu chưa có hướng dẫn cho lỗi này. Dùng phần kiểm tra mạch bên cạnh.</p>`}</div><div><h4>${x?"Lưu ý cho máy này":"Gợi ý kiểm tra từ bản vẽ"}</h4>${ul(f.k)}<p class="mut">${x?`<a href="${x[1]}" target="_blank" rel="noopener noreferrer">${x[0]}</a>, trang ${f.fo}`:`Bản vẽ ${f.m==="REGEN"?"176 066":"176 002"}, tờ ${f.fo}`}</p>${f.dv.length?`<div class="chips">${f.dv.map(chip).join("")}</div>`:""}<p style="margin-top:10px"><button data-x="fnew" data-i="${f.id}">Ghi sự cố này</button> ${(n=>n?`<button class="link" data-x="fhist" data-i="${f.id}">Đã gặp ${n} lần trong dự án</button>`:"")(S.inc.filter(q=>q.f===f.id).length)}</p></div></div></details>`}).join("")||`<div class="panel">Không tìm thấy lỗi nào khớp. Thử tên thiết bị ngắn hơn, ví dụ "CF3" hoặc "P6".</div>`;
+}
+$("#fq").addEventListener("input",()=>faults());
+
+/* ================= ĐIỀU HƯỚNG ================= */
+function tab(t){if(t==="bc"&&pj)report();$$("main>section").forEach(s=>s.hidden=s.id!==t);$$("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("#tip").hidden=true}
+document.addEventListener("click",e=>{const b=e.target.closest("button,.dev");if(!b)return;const d=b.dataset;
+ if(d.t)tab(d.t);else if(d.v){view=d.v;draw()}else if("m"in d){mode=d.m;draw()}else if(d.d)info(d.d);else if(d.go)goDev(d.go);
+ else if(d.fault){$("#fq").value="";fm="";tab("loi");faults(d.fault);$("#f-"+d.fault).scrollIntoView({block:"center"})}
+ else if("fm"in d){fm=d.fm;faults()}
+ else if(d.rem){remEd=null;tab("nhac");remForm("Kiểm tra "+D[d.rem].name);$("#rform").elements.t.focus()}
+ else if(d.slot){edit=null;form(new Date(+d.slot));$("#lf").scrollIntoView({block:"center"});$("#lf").elements[FIELD[fmach][0][0]].focus()}
+ else if(d.ed){edit=d.ed;form();logViews();$("#ftitle").scrollIntoView({block:"center"})}
+ else if(d.del){const l=S.logs.find(x=>x.id===d.del);if(l&&confirm(`Xóa bản ghi ${l.m} lúc ${show(l.t)}? Không thể hoàn tác.`)){S.logs=S.logs.filter(x=>x!==l);if(edit===l.id){edit=null;form()}save();logViews()}}
+ else if(b.id==="fx"){edit=null;form()}else if(b.id==="rx"){remEd=null;remForm()}
+ else if(d.rt){const r=S.rem.find(x=>x.id===d.rt);if(!r.on&&r.k==="once"&&r.next<=Date.now()){remEd=r.id;remForm();toast("Thời điểm cũ đã qua. Chọn thời điểm mới rồi lưu.");return}r.on=!r.on;if(r.on&&r.k==="every")r.next=Date.now()+r.min*6e4;if(r.on&&r.k==="daily")r.next=nextDaily(r.hm);save();remViews()}
+ else if(d.re){remEd=d.re;remForm();$("#rtitle").scrollIntoView({block:"center"})}
+ else if(d.rd){if(confirm("Xóa nhắc việc này?")){S.rem=S.rem.filter(x=>x.id!==d.rd);S.alerts=S.alerts.filter(a=>a.src!==d.rd);if(remEd===d.rd){remEd=null;remForm()}save();remViews();alerts()}}
+ else if(d.ok){const a=S.alerts.find(x=>x.id===d.ok);S.alerts=S.alerts.filter(x=>x!==a);if(a&&a.src!=="test"){S.hist.unshift({t:a.t,at:a.at,done:Date.now(),by:me.name});S.hist.length=Math.min(S.hist.length,200)}save();remViews();alerts()}
+ else if(d.sn){const a=S.alerts.find(x=>x.id===d.sn);if(a)a.due=Date.now()+6e5;save();alerts();toast("Sẽ nhắc lại sau 10 phút.")}
+ else if(d.gl){tab("nk");edit=null;fmach="REGEN";form();logViews()}
+ else if(b.id==="ts"){lastBeep=0;fire("Đây là nhắc thử","test",Date.now());alerts()}else if(b.id==="np")askPerm();
+ else if(b.id==="sb"){S.ses={at:Date.now(),ph:"cho",phAt:Date.now()};S.auto={ph:[]};armAuto();save();askPerm();ses();remViews();form();toast("Đã bắt đầu ca. Chọn giai đoạn đang chạy ở góc trên.")}
+ else if(b.id==="se"){if(confirm("Kết thúc ca vận hành? Nhắc tự động sẽ dừng.")){S.ses=null;S.auto={};S.alerts=S.alerts.filter(a=>!["log","chk","ph"].includes(a.src));save();ses();remViews();alerts()}}
+});
+document.addEventListener("change",e=>{if(e.target.id==="sp"){setPhase(e.target.value);save();alerts();toast("Giai đoạn: "+PH[S.ses.ph]);if(!edit&&fmach==="REGEN")$("#lf").elements.ph.value=S.ses.ph}});
+document.addEventListener("keydown",e=>{const d=e.target.closest?.(".dev");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();info(d.dataset.d)}if(e.key==="Escape")$("#tip").hidden=true});
+const tip=(id,x,y)=>{const t=$("#tip"),d=D[id];t.innerHTML=`<b>${esc(d.name)}</b>${esc(d.fn)}`;t.hidden=false;const r=t.getBoundingClientRect();t.style.left=Math.max(8,Math.min(x+16,innerWidth-r.width-8))+"px";t.style.top=(y+18+r.height>innerHeight?Math.max(8,y-r.height-14):y+18)+"px"};
+$("#canvas").addEventListener("pointermove",e=>{const d=e.target.closest(".dev");d&&e.pointerType!=="touch"?tip(d.dataset.d,e.clientX,e.clientY):$("#tip").hidden=true});
+$("#canvas").addEventListener("pointerleave",()=>$("#tip").hidden=true);
+$("#canvas").addEventListener("focusin",e=>{const d=e.target.closest(".dev");if(d&&d.matches(":focus-visible")){const r=d.getBoundingClientRect();tip(d.dataset.d,r.right,r.top)}});
+$("#canvas").addEventListener("focusout",()=>$("#tip").hidden=true);
+$("#dq").addEventListener("input",e=>{const q=norm(e.target.value.trim());$("#dres").innerHTML=q?(Object.values(D).filter(d=>norm(d.id+" "+d.name+" "+d.kind).includes(q)).slice(0,8).map(d=>chip(d.id)).join("")||`<span class="mut">Không có thiết bị khớp</span>`):""});
+
+/* ================= FILE ĐÍNH KÈM ================= */
+let dbp=null;
+const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("regen6c_files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"k"}).createIndex("pid","pid");r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}}));
+const tx=async(mode,fn)=>{const d=await idb();return new Promise((ok,no)=>{const q=d.transaction("f",mode),r=fn(q.objectStore("f"));q.oncomplete=()=>ok(r&&r.result);q.onerror=q.onabort=()=>no(q.error)})};
+const fput=(a,pid=pj.id)=>tx("readwrite",s=>{a.forEach(f=>s.put({k:pid+"/"+f.id,pid,blob:f.blob}))});
+const fget=async(id,pid=pj.id)=>(await tx("readonly",s=>s.get(pid+"/"+id)))?.blob;
+const fdel=(ids,pid=pj.id)=>ids.length?tx("readwrite",s=>{ids.forEach(i=>s.delete(pid+"/"+i))}).catch(()=>{}):0;
+const dropProj=id=>tx("readwrite",s=>{s.index("pid").openKeyCursor(IDBKeyRange.only(id)).onsuccess=e=>{const c=e.target.result;if(c){s.delete(c.primaryKey);c.continue()}}}).catch(()=>{});
+function sniff(b){const h=(...a)=>a.every((x,i)=>b[i]===x);return h(37,80,68,70)?"application/pdf":h(255,216,255)?"image/jpeg":h(137,80,78,71)?"image/png":h(82,73,70,70)&&b[8]===87&&b[9]===69&&b[10]===66&&b[11]===80?"image/webp":""}
+const MAXF=25*1048576,fsz=n=>n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1).replace(".",",")+" MB";
+async function shrink(b){try{const m=await createImageBitmap(b),k=Math.min(1,1800/Math.max(m.width,m.height));if(k===1&&b.size<15e5)return b;const c=document.createElement("canvas");c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return o&&o.size<b.size?o:b}catch(e){return b}}
+const AT={inc:{keep:[],add:[]},oil:{keep:[],add:[]}};
+const fchip=(f,x,k)=>`<span><button type="button" class="link nm" data-x="view" data-i="${f.id}" data-k="${k||""}" title="${esc(f.name)}">${esc(f.name)}</button><span class="mut">${fsz(f.size)}</span>${x?`<button type="button" class="link danger" data-x="rmf" data-i="${f.id}" data-k="${k}" aria-label="Bỏ file ${esc(f.name)}">Bỏ</button>`:""}</span>`;
+const attShow=k=>{$("#att-"+k).innerHTML=[...AT[k].keep,...AT[k].add].map(f=>fchip(f,1,k)).join("")};
+const attBox=(k,l)=>`<div class="wide"><label>${l}<input type="file" data-att="${k}" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*"></label><div class="att" id="att-${k}"></div></div>`;
+document.addEventListener("change",async e=>{const k=e.target.dataset?.att;if(!k)return;const L=[...e.target.files],bad=[],st=AT[k];e.target.value="";st.busy=(st.busy||0)+1;$("#att-"+k).insertAdjacentHTML("beforeend",'<span class="mut">Đang xử lý file…</span>');
+ for(const f of L)try{const ty=sniff(new Uint8Array(await f.slice(0,12).arrayBuffer()));if(!ty){bad.push(f.name+": chỉ nhận PDF, JPG, PNG, WebP");continue}if(f.size>MAXF){bad.push(f.name+": lớn hơn 25 MB");continue}
+  let b=new Blob([f],{type:ty});if(k==="inc"&&ty!=="application/pdf")b=await shrink(b);st.add.push({id:uid(),name:f.name.slice(0,150),type:b.type,size:b.size,blob:b})}catch(x){bad.push(f.name+": không đọc được")}
+ st.busy--;if(st!==AT[k])return;attShow(k);if(bad.length)toast(bad.join(". "))});
+const meta=f=>({id:f.id,name:f.name,type:f.type,size:f.size});
+// lưu file trước, bản ghi sau; hỏng bước nào thì trả lại như cũ
+async function saveRec(k,rec,old){const st=AT[k],pid=pj.id;if(st.busy){toast("Đang xử lý file, chờ vài giây rồi lưu lại.");return false}try{await fput(st.add,pid)}catch(e){toast("Không lưu được file đính kèm: hết chỗ lưu hoặc trình duyệt chặn.");return false}
+ if(pj?.id!==pid){fdel(st.add.map(f=>f.id),pid);return false}
+ rec.files=[...st.keep,...st.add].map(meta);const prev=S[k];S[k]=old?prev.map(x=>x.id===rec.id?rec:x):[...prev,rec];if(!save()){S[k]=prev;fdel(st.add.map(f=>f.id));return false}
+ if(old)fdel(old.files.filter(f=>!rec.files.some(q=>q.id===f.id)).map(f=>f.id));try{navigator.storage?.persist?.()}catch(e){}return true}
+async function vfile(id,k){const f=(k&&AT[k].add.find(x=>x.id===id))||[...S.inc,...S.oil].flatMap(x=>x.files).find(x=>x.id===id);if(!f)return;let b=f.blob;try{b=b||await fget(id)}catch(e){}if(!b)return toast("Không tìm thấy file trên máy này.");
+ const u=URL.createObjectURL(b),w=$("#vw");w.innerHTML=`<div class="bar"><b style="margin-right:auto;overflow-wrap:anywhere">${esc(f.name)}</b><button data-x="get">Tải về</button><button class="pri" data-x="vx">Đóng</button></div><div class="bd">${f.type==="application/pdf"?`<iframe src="${u}" title="${esc(f.name)}"></iframe>`:`<img src="${u}" alt="${esc(f.name)}">`}</div>`;
+ w.querySelector("[data-x=get]").onclick=()=>{const a=document.createElement("a");a.href=u;a.download=f.name;a.click()};w.onclose=()=>{URL.revokeObjectURL(u);w.innerHTML=""};w.showModal()}
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+async function backup(){const p=pj,s=S,parts=[JSON.stringify({app:KEY,project:p,logs:s.logs,rem:s.rem,hist:s.hist,set:s.set,inc:s.inc,oil:s.oil,concl:s.concl}).slice(0,-1)+',"files":['];let n=0,miss=0;toast("Đang tạo file sao lưu…");
+ for(const f of [...s.inc,...s.oil].flatMap(x=>x.files)){let b=null;try{b=await fget(f.id,p.id)}catch(e){}if(!b){miss++;continue}parts.push((n++?",":"")+JSON.stringify({id:f.id,data:await b64(b)}))}
+ parts.push("]}");dl(`sao-luu-${slug(p.name)}-${dstr(new Date())}.json`,new Blob(parts),"application/json");toast(`Đã tạo file sao lưu, gồm ${n} file đính kèm.`+(miss?` Thiếu ${miss} file không còn trên máy này.`:""))}
+async function restoreX(j,mg){const id=x=>x&&/^\w+$/.test(x.id),fs=x=>Array.isArray(x.files)&&x.files.every(f=>id(f)&&Number.isFinite(f.size)),
+ I=(Array.isArray(j.inc)?j.inc:[]).filter(x=>id(x)&&Number.isFinite(x.t)&&(x.rt==null||Number.isFinite(x.rt))&&fs(x)),O=(Array.isArray(j.oil)?j.oil:[]).filter(x=>id(x)&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.v&&Object.values(x.v).every(Number.isFinite)&&fs(x));
+ const newI=I.filter(x=>!S.inc.some(q=>q.id===x.id)),newO=O.filter(x=>!S.oil.some(q=>q.id===x.id)),want=new Set([...newI,...newO].flatMap(x=>x.files).map(f=>f.id));let miss=want.size;
+ for(const f of Array.isArray(j.files)?j.files:[]){if(!want.has(f?.id))continue;try{const u=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)),ty=sniff(u);if(!ty)continue;await fput([{id:f.id,blob:new Blob([u],{type:ty})}]);miss--}catch(e){}}
+ S.inc=mg(S.inc,newI);S.oil=mg(S.oil,newO);if(!S.concl&&typeof j.concl==="string"){S.concl=j.concl.slice(0,5000);$("#rcl").value=S.concl}return[newI.length,newO.length,miss]}
+
+/* ================= SỰ CỐ ================= */
+const IM={REGEN:"REGEN 6C",MAS:"MAS 4000 TEC",khac:"Khác"},SEV={nhe:"Theo dõi, máy vẫn chạy",dung:"Phải dừng máy"},IST={mo:"Đang xử lý",xong:"Đã xử lý"};
+let ie=null;const dtl=n=>{const d=new Date(n);return dstr(d)+"T"+tstr(d)};
+function incForm(pf){const x=ie?S.inc.find(q=>q.id===ie):null;if(!x)ie=null;AT.inc={keep:x?[...x.files]:[],add:[]};const f=pf&&F.find(q=>q.id===pf);
+ $("#it").textContent=x?"Sửa sự cố":"Ghi sự cố mới";
+ $("#if").innerHTML=`<div class="form" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"><label class="wide">Lỗi, hiện tượng<input name="n" required maxlength="200" list="flist" value="${esc(x?x.n:f?.n)}" placeholder="Chọn lỗi trong danh sách hoặc tự ghi"></label><datalist id="flist">${[...new Set(F.map(q=>q.n))].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+ <label>Máy<select name="m">${opts(IM,x?.m||(f&&(f.m==="MAS"?"MAS":"REGEN"))||"REGEN")}</select></label><label>Bắt đầu lúc<input type="datetime-local" name="t" required value="${dtl(x?x.t:Date.now())}"></label><label>Mức độ<select name="sev">${opts(SEV,x?.sev||"nhe")}</select></label><label>Trạng thái<select name="st">${opts(IST,x?.st||"mo")}</select></label><label id="irt">Xử lý xong lúc<input type="datetime-local" name="rt" value="${x?.rt?dtl(x.rt):""}"></label>
+ <label class="wide">Nguyên nhân<textarea name="c" rows="2" maxlength="3000">${esc(x?.c)}</textarea></label><label class="wide">Cách xử lý<textarea name="a" rows="2" maxlength="3000">${esc(x?.a)}</textarea></label>${attBox("inc","Ảnh hoặc PDF kèm theo")}</div>
+ <p class="err" role="alert" style="margin-top:10px"></p><div class="bar" style="margin:12px 0 0"><button class="pri">${x?"Lưu thay đổi":"Lưu sự cố"}</button>${x||pf?`<button type="button" data-x="icancel">Hủy</button>`:""}</div>`;attShow("inc");irt()}
+const irt=()=>{const f=$("#if").elements,on=f.st.value==="xong";$("#irt").hidden=!on;if(on&&!f.rt.value)f.rt.value=dtl(Date.now())};
+$("#if").addEventListener("change",e=>{if(e.target.name==="st")irt()});
+$("#if").addEventListener("submit",async e=>{e.preventDefault();const F0=e.target,f=F0.elements,b=F0.querySelector(".pri"),er=m=>{F0.querySelector(".err").textContent=m};if(b.disabled)return;er("");
+ const t=new Date(f.t.value).getTime(),rt=f.st.value==="xong"?new Date(f.rt.value).getTime():null,n=f.n.value.trim(),old=ie?S.inc.find(q=>q.id===ie):null;
+ if(!n)return er("Nhập lỗi hoặc hiện tượng.");if(!(t<=Date.now()+6e4))return er("Thời điểm bắt đầu không hợp lệ hoặc ở tương lai.");if(rt!==null&&!(rt>=t))return er("Thời điểm xử lý xong phải sau khi bắt đầu.");if(rt>Date.now()+6e4)return er("Thời điểm xử lý xong đang ở tương lai.");
+ const r={id:old?.id||uid(),n,f:F.find(q=>q.n===n)?.id||"",m:f.m.value,t,sev:f.sev.value,st:f.st.value,rt,c:f.c.value.trim(),a:f.a.value.trim(),who:old?old.who:me.name};if(old)r.ed={n:me.name,t:Date.now()};
+ b.disabled=true;if(await saveRec("inc",r,old)){ie=null;incForm();incView();faults();toast("Đã lưu sự cố.")}else b.disabled=false});
+const edby=x=>x.ed?`<br><span class="mut">Sửa: ${esc(x.ed.n)}, ${show(x.ed.t)}</span>`:"";
+function incRows(L,edit){return L.map(x=>`<tr><td class="n">${show(x.t)}${x.rt?`<br><span class="mut">Xong ${show(x.rt)}</span>`:""}</td><td><b>${esc(x.n)}</b><br><span class="mut">${IM[x.m]||""}</span></td><td><span class="tag ${x.sev==="dung"?"b":""}">${x.sev==="dung"?"Dừng máy":"Theo dõi"}</span> <span class="tag ${x.st==="xong"?"o":"w"}">${IST[x.st]||""}</span></td><td class="pre">${esc(x.c)}</td><td class="pre">${esc(x.a)}</td><td>${esc(x.who)}${edit?edby(x):""}</td><td>${edit?`<div class="att" style="margin:0">${x.files.map(f=>fchip(f)).join("")}</div>`:x.files.length||""}</td>${edit?`<td class="n">${F.some(f=>f.id===x.f)?`<button class="link" data-fault="${esc(x.f)}">Tra lỗi</button>`:""}<button class="link" data-x="iedit" data-i="${x.id}">Sửa</button><button class="link danger" data-x="idel" data-i="${x.id}">Xóa</button></td>`:""}</tr>`).join("")}
+const IH="<tr><th>Thời điểm</th><th>Sự cố</th><th>Mức độ, trạng thái</th><th>Nguyên nhân</th><th>Cách xử lý</th><th>Người ghi</th><th>File</th>";
+function incView(){const q=norm($("#iq").value),L=S.inc.filter(x=>(!$("#io").checked||x.st!=="xong")&&(!q||norm([x.n,x.c,x.a,x.who,IM[x.m]].join(" ")).includes(q))).sort((a,b)=>b.t-a.t);
+ $("#il").innerHTML=L.length?`<table><thead>${IH}<th></th></tr></thead><tbody>${incRows(L,1)}</tbody></table>`:`<p class="mut">${S.inc.length?"Không có sự cố nào khớp.":"Chưa ghi sự cố nào trong dự án này."}</p>`}
+$("#iq").addEventListener("input",incView);$("#io").addEventListener("change",incView);
+
+/* ================= MẪU DẦU, BBTN ================= */
+const OST={truoc:"Trước lọc",trong:"Trong khi lọc",sau:"Sau lọc"},ORS={"":"Chưa có kết luận",dat:"Đạt",khong:"Không đạt"};
+const OFL=[["bdv","Điện áp đánh thủng","kV"],["water","Hàm lượng nước","mg/kg"],["acid","Độ axit","mg KOH/g"],["tan","tan δ ở 90°C","%"],["ift","Sức căng bề mặt","mN/m"],["dbpc","Chất ức chế DBPC","%"]];
+let oe=null;
+function oilForm(){const x=oe?S.oil.find(q=>q.id===oe):null;if(!x)oe=null;AT.oil={keep:x?[...x.files]:[],add:[]};$("#ot").textContent=x?"Sửa BBTN":"Tải BBTN lên";
+ $("#of").innerHTML=`<div class="form">${attBox("oil","File BBTN (PDF, JPG, PNG, WebP; tối đa 25 MB mỗi file, chọn được nhiều file)")}<label>Loại mẫu<select name="st">${opts(OST,x?.st||"truoc")}</select></label><label>Ngày lấy mẫu<input type="date" name="d" required value="${x?x.d:dstr(new Date())}"></label><label>Số BBTN<input name="no" maxlength="80" value="${esc(x?.no)}"></label><label>Đơn vị thí nghiệm<input name="lab" maxlength="120" value="${esc(x?x.lab:S.oil.at(-1)?.lab)}"></label><label>Kết luận trên BBTN<select name="res">${opts(ORS,x?.res||"")}</select></label>
+ <details class="wide"${x&&Object.keys(x.v).length?" open":""}><summary style="cursor:pointer">Nhập chỉ tiêu theo BBTN (không bắt buộc)</summary><div class="form" style="margin-top:10px">${OFL.map(f=>`<label>${f[1]} (${f[2]})<input name="${f[0]}" inputmode="decimal" autocomplete="off" value="${x?fmt(x.v[f[0]]):""}"></label>`).join("")}</div></details><label class="wide">Ghi chú<textarea name="note" rows="2" maxlength="2000">${esc(x?.note)}</textarea></label></div>
+ <p class="err" role="alert" style="margin-top:10px"></p><div class="bar" style="margin:12px 0 0"><button class="pri">${x?"Lưu thay đổi":"Lưu BBTN"}</button>${x?`<button type="button" data-x="ocancel">Hủy sửa</button>`:""}</div>`;attShow("oil")}
+$("#of").addEventListener("submit",async e=>{e.preventDefault();const F0=e.target,f=F0.elements,b=F0.querySelector(".pri"),er=m=>{F0.querySelector(".err").textContent=m};if(b.disabled)return;er("");const v={};
+ for(const k of OFL){const n=num(f[k[0]].value);if(Number.isNaN(n)||n<0){F0.querySelector("details").open=true;f[k[0]].focus();return er(k[1]+": chỉ nhập số không âm.")}if(n!==null)v[k[0]]=n}
+ if(f.d.value>dstr(new Date()))return er("Ngày lấy mẫu đang ở tương lai.");if(!AT.oil.keep.length&&!AT.oil.add.length&&!Object.keys(v).length)return er("Chọn file BBTN hoặc nhập ít nhất một chỉ tiêu.");
+ const old=oe?S.oil.find(q=>q.id===oe):null,r={id:old?.id||uid(),st:f.st.value,d:f.d.value,no:f.no.value.trim(),lab:f.lab.value.trim(),res:f.res.value,v,note:f.note.value.trim(),who:old?old.who:me.name,at:old?.at||Date.now()};if(old)r.ed={n:me.name,t:Date.now()};
+ b.disabled=true;if(await saveRec("oil",r,old)){oe=null;oilForm();oilView();toast("Đã lưu BBTN.")}else b.disabled=false});
+const osort=L=>[...L].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.at-b.at);
+function oilCmp(L){const s=osort(L.filter(x=>Object.keys(x.v).length)),a=s.find(x=>x.st==="truoc"),b=s.filter(x=>x.st==="sau").at(-1);if(!a&&!b)return`<p class="mut">Chưa nhập chỉ tiêu nào của mẫu trước hoặc sau lọc.</p>`;
+ const c=(x,k)=>x&&k in x.v?fmt(x.v[k]):"–";return`<table><thead><tr><th>Chỉ tiêu</th><th>Trước lọc${a?"<br>"+vd(a.d):""}</th><th>Sau lọc${b?"<br>"+vd(b.d):""}</th><th>Thay đổi</th></tr></thead><tbody>${OFL.filter(f=>a&&f[0]in a.v||b&&f[0]in b.v).map(f=>{const k=f[0],d=a&&b&&k in a.v&&k in b.v?+(b.v[k]-a.v[k]).toPrecision(6):null;return`<tr><td>${f[1]} (${f[2]})</td><td class="n">${c(a,k)}</td><td class="n">${c(b,k)}</td><td class="n">${d===null?"–":(d>0?"+":"")+fmt(d)}</td></tr>`}).join("")}</tbody></table><p class="mut" style="margin-top:8px">Lấy mẫu trước lọc sớm nhất và mẫu sau lọc mới nhất có nhập chỉ tiêu. Đánh giá đạt hay không theo kết luận trên BBTN.</p>`}
+function oilRows(L,edit){return osort(L).map(x=>`<tr><td class="n">${vd(x.d)}</td><td>${OST[x.st]||""}</td><td>${esc(x.no)}${x.lab?`<br><span class="mut">${esc(x.lab)}</span>`:""}</td><td>${x.res?`<span class="tag ${x.res==="dat"?"o":"b"}">${ORS[x.res]||""}</span>`:`<span class="mut">Chưa có</span>`}</td><td>${edit?`<div class="att" style="margin:0">${x.files.map(f=>fchip(f)).join("")}</div>`:x.files.map(f=>esc(f.name)).join("<br>")}</td><td class="pre">${esc(x.note)}</td>${edit?`<td>${esc(x.who)}${edby(x)}</td><td class="n"><button class="link" data-x="oedit" data-i="${x.id}">Sửa</button><button class="link danger" data-x="odel" data-i="${x.id}">Xóa</button></td>`:""}</tr>`).join("")}
+const OH="<tr><th>Ngày lấy mẫu</th><th>Loại mẫu</th><th>Số BBTN, đơn vị</th><th>Kết luận</th><th>File</th><th>Ghi chú</th>";
+function oilView(){$("#oc").innerHTML=oilCmp(S.oil);$("#ol").innerHTML=S.oil.length?`<table><thead>${OH}<th>Người tải</th><th></th></tr></thead><tbody>${oilRows(S.oil,1)}</tbody></table>`:`<p class="mut">Chưa có BBTN nào trong dự án này.</p>`}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;const x=b.dataset.x,i=b.dataset.i,k=b.dataset.k;
+ if(x==="view")vfile(i,k);else if(x==="vx")$("#vw").close();
+ else if(x==="rmf"){["keep","add"].forEach(q=>AT[k][q]=AT[k][q].filter(f=>f.id!==i));attShow(k)}
+ else if(x==="fnew"){ie=null;incForm(i);tab("sc");scrollTo(0,0)}
+ else if(x==="fhist"){$("#iq").value=F.find(f=>f.id===i).n;$("#io").checked=false;incView();tab("sc");$("#il").scrollIntoView({block:"center"})}
+ else if(x==="iedit"){ie=i;incForm();$("#it").scrollIntoView({block:"center"})}else if(x==="icancel"){ie=null;incForm()}
+ else if(x==="oedit"){oe=i;oilForm();$("#ot").scrollIntoView({block:"center"})}else if(x==="ocancel"){oe=null;oilForm()}
+ else if(x==="idel"||x==="odel"){const n=x==="idel"?"inc":"oil",r=S[n].find(q=>q.id===i);if(!r||!confirm(`Xóa ${n==="inc"?`sự cố "${r.n}"`:`BBTN ngày ${vd(r.d)}`} cùng ${r.files.length} file đính kèm? Không thể hoàn tác.`))return;S[n]=S[n].filter(q=>q!==r);if(!save()){S=load();return}fdel(r.files.map(f=>f.id));if(n==="inc"){if(ie===i){ie=null;incForm()}incView();faults()}else{if(oe===i){oe=null;oilForm()}oilView()}}
+});
+
+/* ================= BIỂU ĐỒ, BÁO CÁO ================= */
+const LIM={REGEN:{tin:[[80,"Cảnh báo 80"]],flow:[[1500,"Thấp nhất 1.500"],[3000,"Cao nhất 3.000"]],tcol:[[800,"Tối đa 800"]]},MAS:{t1:[[85,"Tối đa 85"]],ppm:[[15,"Giới hạn 15"]],vac:[[5,"Giới hạn 5"]],ps1:[[4,"Tối đa 4"]]}};
+const GAP=6*36e5,vn=(n,d=2)=>n.toLocaleString("vi-VN",{maximumFractionDigits:d});let CH=[];
+function ticks(a,b,n=4){if(a===b){if(a>=0&&a<1)a=0;else a-=1;b+=1}const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(x=>x*p).find(x=>x>=r),o=[];for(let v=Math.floor(a/s)*s;v<b+s*.999;v+=s)o.push(+v.toPrecision(10));return o}
+function chart(m,f,P,pr){const W=innerWidth<600&&!pr?340:560,H=220,L=56,R=14,T=14,B=30,lm=LIM[m][f[0]]||[],all=[...P.map(p=>p.y),...lm.map(x=>x[0])],yt=ticks(Math.min(...all),Math.max(...all)),y0=yt[0],y1=yt.at(-1),x0=P[0].x,x1=P.at(-1).x,X=v=>x1===x0?(L+W-R)/2:L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
+ let d="";P.forEach((p,i)=>{p.px=X(p.x);p.py=Y(p.y);d+=(i&&p.x-P[i-1].x<=GAP?"L":"M")+p.px.toFixed(1)+" "+p.py.toFixed(1)});
+ const sd=x1-x0<36*36e5,xt=(W<500?[0,1.5,3]:[0,1,2,3]).map(i=>x0+(x1-x0)*i/3).map(v=>{const q=new Date(v);const dm=`${pad(q.getDate())}/${pad(q.getMonth()+1)}`;return[X(v),sd?tstr(q):x1-x0<6*864e5?`${dm} ${pad(q.getHours())}h`:dm]}).filter((q,i,a)=>!i||q[1]!==a[i-1][1]);
+ const c=CH.push({f,P,W,T,B,H})-1;
+ return`<figure class="ch" data-c="${c}"><figcaption>${f[1]}${f[2]?` (${f[2]})`:""}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ ${f[1]}, ${P.length} điểm đo">${yt.map(v=>`<path class="g" d="M${L} ${Y(v)}H${W-R}"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${vn(v,3)}</text>`).join("")}${xt.map((q,i)=>`<text x="${q[0]}" y="${H-9}" text-anchor="${xt.length<2?"middle":i===0?"start":i===xt.length-1?"end":"middle"}">${q[1]}</text>`).join("")}${lm.map(q=>`<path class="lm" d="M${L} ${Y(q[0])}H${W-R}"/>`).join("")}<path class="ln" d="${d}"/>${P.map(p=>p.w?`<path class="bd" d="M${p.px} ${p.py-7}l7 7l-7 7l-7 -7z"/>`:P.length<=80?`<circle class="pt" cx="${p.px}" cy="${p.py}" r="4"/>`:"").join("")}${lm.map(q=>`<text class="lt" x="${W-R-2}" y="${Y(q[0])-4}" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${q[1]}</text>`).join("")}<path class="cx" d=""/></svg></figure>`}
+$("#rp").addEventListener("pointermove",e=>{const g=e.target.closest(".ch"),t=$("#tip");$$("#rp .cx").forEach(x=>x.setAttribute("d",""));if(!g){t.hidden=true;return}
+ const c=CH[g.dataset.c],r=g.querySelector("svg").getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.W,p=c.P.reduce((a,b)=>Math.abs(b.px-x)<Math.abs(a.px-x)?b:a);g.querySelector(".cx").setAttribute("d",`M${p.px} ${c.T}V${c.H-c.B}`);
+ t.innerHTML=`<b>${vn(p.y,3)} ${c.f[2]}</b>${show(p.x)}${p.w?`<br>⚠ ${esc(p.w)}`:""}`;t.hidden=false;const q=t.getBoundingClientRect(),sx=r.left+p.px/c.W*r.width,sy=r.top+p.py/c.H*r.height;t.style.left=Math.max(8,Math.min(sx+14,innerWidth-q.width-8))+"px";t.style.top=Math.max(8,sy-q.height-12)+"px"});
+$("#rp").addEventListener("pointerleave",()=>{$("#tip").hidden=true;$$("#rp .cx").forEach(x=>x.setAttribute("d",""))});
+const stopMs=(L,end)=>{let s=0,e0=0;L.filter(x=>x.sev==="dung").map(x=>[x.t,x.rt||end]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{a=Math.max(a,e0);if(b>a){s+=b-a;e0=b}});return s};
+let rurl=[],rseq=0;
+async function report(pr){pr=pr===true;const seq=++rseq,a=$("#r1").value,b=$("#r2").value,A0=a?new Date(a+"T00:00").getTime():-Infinity,B0=b?new Date(b+"T00:00").setDate(new Date(b+"T00:00").getDate()+1):Infinity,out=$("#rp");rurl.forEach(u=>URL.revokeObjectURL(u));rurl=[];CH=[];
+ if(a&&b&&b<a){out.innerHTML=`<p>Ngày kết thúc phải sau ngày bắt đầu.</p>`;return}
+ const lg=S.logs.filter(l=>l.t>=A0&&l.t<B0).sort((x,y)=>x.t-y.t),ic=S.inc.filter(x=>x.t<B0&&(x.rt||Infinity)>=A0).sort((x,y)=>x.t-y.t),ol=S.oil.filter(x=>(!a||x.d>=a)&&(!b||x.d<=b)),
+ end=Math.min(Date.now(),B0),sm=stopMs(ic.map(x=>({...x,t:Math.max(x.t,A0),rt:x.rt?Math.min(x.rt,end):null})),end),warn=lg.filter(l=>Object.keys(check(l)).length).length,open=ic.filter(x=>x.st!=="xong").length;
+ const kv=[["Mã dự án, hợp đồng",pj.code],["Khách hàng, đơn vị quản lý",pj.client],["Địa chỉ",pj.addr],["Trạm, vị trí lắp máy",pj.station],["Máy biến áp",pj.mba],["Lượng dầu (lít)",pj.oil],["Thời gian thực hiện",[vd(pj.start),vd(pj.end)].filter(Boolean).join(" – ")],["Người phụ trách",[pj.lead,pj.phone].filter(Boolean).join(", ")],["Trạng thái",PST[pj.st]],["Ghi chú",pj.note]].filter(x=>x[1]);
+ let h=`<h2>Báo cáo tổng kết dự án</h2><p><b>${esc(pj.name)}</b><br><span class="mut">Số liệu ${a||b?`${a?"từ "+vd(a):""} ${b?"đến "+vd(b):""}`:"toàn bộ dự án"}. Lập ngày ${vd(dstr(new Date()))}, người lập: ${esc(me.name)}</span></p><h3>1. Thông tin dự án</h3><table class="kv"><tbody>${kv.map(x=>`<tr><td>${x[0]}</td><td class="pre">${esc(x[1])}</td></tr>`).join("")}</tbody></table>
+ <h3>2. Tóm tắt</h3><div class="kp"><div><b>${lg.length}</b>bản ghi số liệu</div><div><b>${warn}</b>bản ghi vượt ngưỡng</div><div><b>${ic.length}</b>sự cố${open?`, ${open} chưa xử lý xong`:""}</div><div><b>${dur(sm)}</b>máy dừng do sự cố</div><div><b>${ol.length}</b>BBTN</div></div>${lg.length?`<p>Ghi từ ${show(lg[0].t)} đến ${show(lg.at(-1).t)}. Người ghi: ${esc([...new Set(lg.map(l=>l.who))].join(", "))}.</p>`:""}<h3>3. Số liệu vận hành</h3>`;
+ let any=false;for(const m of ["REGEN","MAS"]){const L=lg.filter(l=>l.m===m);if(!L.length)continue;any=true;const Q=FIELD[m].map(f=>[f,L.filter(l=>f[0]in l.v).map(l=>({x:l.t,y:l.v[f[0]],w:check(l)[f[0]]}))]).filter(q=>q[1].length);
+  h+=`<p><b>${m==="REGEN"?"REGEN 6C":"MAS 4000 TEC"}</b>, ${L.length} bản ghi</p><div class="scroll"><table><thead><tr><th>Thông số</th><th>Số lần đo</th><th>Thấp nhất</th><th>Trung bình</th><th>Cao nhất</th><th>Vượt ngưỡng</th></tr></thead><tbody>${Q.map(([f,P])=>{const y=P.map(p=>p.y);return`<tr><td>${f[1]}${f[2]?` (${f[2]})`:""}</td><td class="n">${y.length}</td><td class="n">${vn(Math.min(...y))}</td><td class="n">${vn(y.reduce((s,v)=>s+v,0)/y.length)}</td><td class="n">${vn(Math.max(...y))}</td><td class="n">${P.filter(p=>p.w).length}</td></tr>`}).join("")}</tbody></table></div><div class="charts">${Q.filter(q=>q[1].length>1).map(([f,P])=>chart(m,f,P,pr)).join("")}</div>`}
+ h+=any?`<p class="mut">Hình thoi đỏ là lần đo vượt ngưỡng theo giai đoạn đang chạy. Đường nét đứt là giới hạn theo HDSD; giới hạn lưu lượng REGEN chỉ áp dụng khi tái tạo dầu. Đường nối ngắt khi hai lần đo cách nhau quá 6 giờ.</p>`:`<p class="mut">Không có số liệu trong khoảng thời gian này.</p>`;
+ h+=`<h3>4. Kết quả thí nghiệm dầu</h3>${ol.length?`<div class="scroll">${oilCmp(ol)}<table style="margin-top:12px"><thead>${OH}</tr></thead><tbody>${oilRows(ol)}</tbody></table></div>`:`<p class="mut">Chưa có BBTN.</p>`}<h3>5. Sự cố</h3>${ic.length?`<div class="scroll"><table><thead>${IH}</tr></thead><tbody>${incRows(ic)}</tbody></table></div>`:`<p class="mut">Không ghi nhận sự cố.</p>`}
+ <h3>6. Nhận xét, kết luận</h3><p class="pre" id="rct">${esc(S.concl)||`<span class="mut">Chưa nhập.</span>`}</p><div class="sign"><div><b>Người lập báo cáo</b><br><span class="mut">Ký, ghi rõ họ tên</span></div><div><b>Người phụ trách</b><br><span class="mut">Ký, ghi rõ họ tên</span></div></div><div id="rpx"></div>`;out.innerHTML=h;
+ if($("#rph").checked){const pid=pj.id,G=[...ic.map(x=>[x,x.n+", "+show(x.t)]),...ol.map(x=>[x,`BBTN ${x.no} ${OST[x.st]||""}, ${vd(x.d)}`])],fg=[],pd=G.flatMap(q=>q[0].files).filter(f=>f.type==="application/pdf").length;
+  for(const [x,c] of G)for(const f of x.files){if(!/^image\//.test(f.type))continue;let q;try{q=await fget(f.id,pid)}catch(e){}if(seq!==rseq)return;if(!q){fg.push(`<figure><p class="mut">Thiếu file ${esc(f.name)}</p></figure>`);continue}const u=URL.createObjectURL(q);rurl.push(u);fg.push(`<figure><img src="${u}" alt=""><figcaption class="mut">${esc(c)}</figcaption></figure>`)}
+  $("#rpx").innerHTML=`<h3>Phụ lục ảnh</h3>${fg.length?`<div class="ph">${fg.join("")}</div>`:`<p class="mut">Không có ảnh.</p>`}${pd?`<p class="mut">${pd} file PDF không nằm trong bản in này, hãy mở và in riêng.</p>`:""}`;await Promise.all($$("#rpx img").map(i=>i.decode().catch(()=>{})))}}
+["r1","r2","rph"].forEach(i=>$("#"+i).addEventListener("change",report));
+$("#rcl").addEventListener("input",e=>{S.concl=e.target.value;save();const r=$("#rct");if(r)r.textContent=S.concl});
+$("#rpr").onclick=async()=>{await report(true);const o=document.title;document.title=`Bao-cao-${slug(pj.name)}-${dstr(new Date())}`;print();document.title=o;report()};
+
+/* ================= TÀI KHOẢN VÀ DỰ ÁN ================= */
+function loadA(){try{const x=JSON.parse(localStorage.getItem(AK));if(x&&Array.isArray(x.users)&&Array.isArray(x.projects))return x}catch(e){}return{users:[],projects:[]}}
+function saveA(){try{localStorage.setItem(AK,JSON.stringify(A));return true}catch(e){A=loadA();toast("Không lưu được: trình duyệt chặn hoặc hết chỗ lưu.");return false}}
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function hash(pw,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(pw.normalize("NFC")),"PBKDF2",false,["deriveBits"]);
+ return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:e.encode(salt),iterations:300000},k,256))}
+async function cred(pw){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));return{salt,hash:await hash(pw,salt)}}
+const uname=s=>s.normalize("NFC").trim().toLowerCase(),admin=()=>me?.role==="admin";
+let gv="login",gp=null;
+const pwIn=(n,l,ac)=>`<label>${l}<input type="password" name="${n}" required autocomplete="${ac}" maxlength="128"></label>`;
+const PF=[["name","Tên dự án *",'required maxlength="150"'],["code","Mã dự án, số hợp đồng",""],["client","Khách hàng, đơn vị quản lý",""],["addr","Địa chỉ *",'required maxlength="300" placeholder="Số nhà, đường, xã/phường, tỉnh/thành phố"',1],["station","Trạm, vị trí lắp máy",""],["mba","Máy biến áp (tên, số máy)",""],["oil","Lượng dầu (lít)",'inputmode="decimal"'],["start","Ngày bắt đầu",'type="date"'],["end","Ngày kết thúc dự kiến",'type="date"'],["lead","Người phụ trách",""],["phone","Điện thoại liên hệ",'type="tel"']];
+const PST={run:"Đang làm",done:"Đã hoàn thành"};
+const legacy=()=>{if(A.projects.length||A.moved)return null;const x=load(KEY);return x.logs.length||x.rem.length?x:null};
+const vd=s=>s?s.split("-").reverse().join("/"):"";
+function acct(){$("#acct").innerHTML=me?(pj?`<span id="pname" title="${esc(pj.name)}">${esc(pj.name)}</span><button data-g="list">Đổi dự án</button>`:"")+`<span>${esc(me.name)}</span><button data-g="out">Đăng xuất</button>`:""}
+function gate(v,p){gv=v;gp=p||null;document.body.classList.add("lock");$("#gate").hidden=false;acct();let h="";
+ if(v==="login")h=`<div class="panel narrow"><h2>Đăng nhập</h2><form data-f="login"><label>Tên đăng nhập<input name="u" required autocomplete="username" autocapitalize="none"></label>${pwIn("p","Mật khẩu","current-password")}<p class="err" role="alert"></p><button class="pri">Đăng nhập</button></form><p class="mut" style="margin-top:12px">Quên mật khẩu: nhờ người quản trị đặt lại trong mục Tài khoản.</p></div>`;
+ if(v==="setup")h=`<div class="panel narrow"><h2>Tạo tài khoản quản trị</h2><p class="mut">Máy này chưa có tài khoản. Tài khoản đầu tiên có quyền thêm người dùng và xóa dự án.</p><form data-f="setup"><label>Họ và tên<input name="n" required maxlength="80" autocomplete="name"></label><label>Tên đăng nhập<input name="u" required maxlength="40" autocomplete="username" autocapitalize="none"></label>${pwIn("p","Mật khẩu (từ 8 ký tự)","new-password")}${pwIn("p2","Nhập lại mật khẩu","new-password")}<p class="err" role="alert"></p><button class="pri">Tạo tài khoản</button></form><div class="note">Hãy ghi nhớ mật khẩu này. Ứng dụng không có máy chủ nên không thể gửi lại mật khẩu quản trị.</div></div>`;
+ if(v==="list"){const L=[...A.projects].sort((a,b)=>(a.st==="done")-(b.st==="done")||b.at-a.at);
+  h=`<div class="bar"><h2 style="margin-right:auto">Dự án</h2><button data-g="acc">Tài khoản</button><button class="pri" data-g="new">Tạo dự án</button></div><div class="panel scroll"><table><thead><tr><th>Dự án</th><th>Địa chỉ</th><th>Khách hàng</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.code?`<br><span class="mut">${esc(x.code)}</span>`:""}</td><td>${esc(x.addr)}</td><td>${esc(x.client)}</td><td class="n">${[vd(x.start),vd(x.end)].filter(Boolean).join(" – ")}</td><td><span class="tag ${x.st==="done"?"":"o"}">${PST[x.st]||PST.run}</span></td><td class="n"><button class="pri" data-g="open" data-p="${x.id}">Mở</button> <button data-g="edit" data-p="${x.id}">Sửa</button></td></tr>`).join("")}</tbody></table></div>`}
+ if(v==="proj"){const x=gp?A.projects.find(q=>q.id===gp):null,o=!x&&legacy();
+  h=`<div class="panel"><h2>${x?"Sửa thông tin dự án":"Tạo dự án mới"}</h2>${o?`<div class="note">${o.logs.length} bản ghi và ${o.rem.length} nhắc việc bạn đã nhập trước đây sẽ được chuyển vào dự án này.</div>`:""}<form data-f="proj" style="margin-top:12px"><div class="form" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${PF.map(f=>`<label${f[3]?' class="wide"':""}>${f[1]}<input name="${f[0]}" ${f[2]} value="${esc(x?x[f[0]]:"")}"></label>`).join("")}<label>Trạng thái<select name="st">${opts(PST,x?.st||"run")}</select></label><label class="wide">Ghi chú<textarea name="note" rows="3">${esc(x?.note)}</textarea></label></div><p class="err" role="alert" style="margin-top:10px"></p><div class="bar" style="margin:12px 0 0"><button class="pri">${x?"Lưu thay đổi":"Tạo và mở dự án"}</button>${A.projects.length?`<button type="button" data-g="list">Hủy</button>`:""}${x&&admin()?`<button type="button" class="danger" data-g="pdel" data-p="${x.id}" style="margin-left:auto">Xóa dự án</button>`:""}</div></form></div>`}
+ if(v==="acc")h=`<div class="bar"><h2 style="margin-right:auto">Tài khoản</h2><button data-g="list">Về danh sách dự án</button></div><div class="two"><div class="stack">${admin()?`<div class="panel scroll"><h3>Người dùng trên máy này</h3><table><tbody>${A.users.map(u=>`<tr><td><b>${esc(u.name)}</b><br><span class="mut">${esc(u.u)}</span></td><td>${u.role==="admin"?"Quản trị":"Vận hành"}</td><td class="n">${u.id===me.id?"":`<button class="link" data-g="reset" data-p="${u.id}">Đặt lại mật khẩu</button><button class="link danger" data-g="udel" data-p="${u.id}">Xóa</button>`}</td></tr>`).join("")}</tbody></table></div>`:""}<div class="panel"><h3>Đổi mật khẩu của tôi</h3><form data-f="mypw" class="form"><input type="text" name="u" value="${esc(me.u)}" autocomplete="username" hidden>${pwIn("old","Mật khẩu hiện tại","current-password")}${pwIn("p","Mật khẩu mới (từ 8 ký tự)","new-password")}${pwIn("p2","Nhập lại mật khẩu mới","new-password")}<p class="err wide" role="alert"></p><div class="wide"><button class="pri">Đổi mật khẩu</button></div></form></div></div>
+ ${admin()?(x=>`<div class="panel"><h3>${x?"Đặt lại mật khẩu cho "+esc(x.name):"Thêm người dùng"}</h3><form data-f="${x?"reset":"user"}" class="form">${x?"":`<label>Họ và tên<input name="n" required maxlength="80" autocomplete="off"></label><label>Tên đăng nhập<input name="u" required maxlength="40" autocomplete="off" autocapitalize="none"></label><label>Quyền<select name="r">${opts({user:"Vận hành",admin:"Quản trị"},"user")}</select></label>`}${pwIn("p","Mật khẩu (từ 8 ký tự)","new-password")}${pwIn("p2","Nhập lại mật khẩu","new-password")}<p class="err wide" role="alert"></p><div class="wide bar" style="margin:0"><button class="pri">${x?"Đặt lại mật khẩu":"Thêm người dùng"}</button>${x?`<button type="button" data-g="acc">Hủy</button>`:""}</div></form></div>`)(A.users.find(u=>u.id===gp)):""}</div>`;
+ $("#gate").innerHTML=h;scrollTo(0,0);if(v!=="acc"||gp)$("#gate [data-f] input:not([hidden])")?.focus()}
+function home(){A.projects.length?gate("list"):gate("proj")}
+function openProj(id){const x=A.projects.find(p=>p.id===id);if(!x)return home();pj=x;ss.set("r6_p",id);S=load();edit=null;remEd=null;fmach="REGEN";$("#toast").hidden=true;
+ ["h1","h2","hq"].forEach(i=>$("#"+i).value="");$("#hb").checked=false;$("#dd").value=dstr(new Date());
+ document.body.classList.remove("lock");$("#gate").hidden=true;$("#gate").innerHTML="";acct();ses();form();logViews();remForm();remViews();incForm();incView();oilForm();oilView();faults();$("#r1").value="";$("#r2").value="";$("#rcl").value=S.concl;$("#iq").value="";$("#io").checked=false;tab("so");tick();alerts();scrollTo(0,0)}
+function closeProj(ask){if(!pj)return true;if(ask&&(S.ses||S.rem.some(r=>r.on))&&!confirm("Dự án này đang có ca vận hành hoặc nhắc việc. Khi rời dự án, ứng dụng sẽ không báo cho tới khi mở lại. Vẫn rời đi?"))return false;
+ pj=null;ss.set("r6_p","");S=DEF();$("#tip").hidden=true;alerts();return true}
+function logout(){me=null;ss.set("r6_u","");gate(A.users.length?"login":"setup")}
+function syncA(){A=loadA();if(!me)return $("#gate form")?.contains(document.activeElement)&&gv==="login"?0:gate(A.users.length?"login":"setup");me=A.users.find(u=>u.id===me.id)||null;
+ if(!me){closeProj();return logout()}if(pj){pj=A.projects.find(p=>p.id===pj.id)||null;if(!pj){S=DEF();ss.set("r6_p","");alerts();return home()}acct()}else if(gv==="list")home()}
+const badPw=f=>f.p.value.length<8?"Mật khẩu cần từ 8 ký tự.":f.p.value!==f.p2.value?"Hai lần nhập mật khẩu không giống nhau.":"";
+$("#gate").addEventListener("submit",async e=>{e.preventDefault();const F0=e.target,f=F0.elements,k=F0.dataset.f,btn=F0.querySelector("button.pri"),er=m=>{F0.querySelector(".err").textContent=m};
+ if(btn.disabled)return;er("");
+ if(k==="proj"){A=loadA();const x=gp?A.projects.find(p=>p.id===gp):null;if(gp&&!x)return er("Dự án này đã bị xóa.");const v={};[...PF.map(p=>p[0]),"st","note"].forEach(n=>v[n]=f[n].value.trim());
+  if(!v.name||!v.addr)return er("Nhập tên dự án và địa chỉ.");if(v.oil&&!(num(v.oil)>=0))return er("Lượng dầu: chỉ nhập số.");if(v.start&&v.end&&v.end<v.start)return er("Ngày kết thúc phải sau ngày bắt đầu.");
+  if(A.projects.some(p=>p!==x&&norm(p.name)===norm(v.name)))return er("Đã có dự án trùng tên.");
+  if(x){Object.assign(x,v);if(saveA()){toast("Đã lưu thông tin dự án.");gate("list")}return}
+  const n={id:uid(),...v,at:Date.now(),by:me.name},o=legacy();
+  if(o)try{localStorage.setItem(pkey(n.id),JSON.stringify(o))}catch(x){return er("Không chuyển được dữ liệu cũ vì hết chỗ lưu. Dữ liệu cũ vẫn còn nguyên.")}
+  A.projects.push(n);if(o)A.moved=true;if(saveA()){openProj(n.id);toast("Đã tạo dự án.")}return}
+ if(!globalThis.crypto?.subtle)return er("Trình duyệt này không hỗ trợ bảo vệ mật khẩu. Hãy mở file bằng Chrome hoặc Edge.");
+ btn.disabled=true;
+ try{
+  if(k==="login"){A=loadA();const u=A.users.find(x=>x.u===uname(f.u.value)),h=await hash(f.p.value,u?.salt||"-");if(!u||h!==u.hash){f.p.value="";f.p.focus();return er("Tên đăng nhập hoặc mật khẩu không đúng.")}me=u;ss.set("r6_u",u.id);return home()}
+  if(k==="mypw"&&await hash(f.old.value,me.salt)!==me.hash)return er("Mật khẩu hiện tại không đúng.");
+  const b=badPw(f);if(b)return er(b);const c=await cred(f.p.value);A=loadA();
+  if(k==="setup"||k==="user"){if(k==="setup"&&A.users.length)return gate("login");const u=uname(f.u.value),n=f.n.value.trim();if(!n||!u)return er("Nhập họ tên và tên đăng nhập.");if(/\s/.test(u))return er("Tên đăng nhập không có khoảng trắng.");if(A.users.some(x=>x.u===u))return er("Tên đăng nhập đã có người dùng.");
+   const x={id:uid(),u,name:n,role:k==="setup"?"admin":f.r.value,...c};A.users.push(x);if(!saveA())return;if(k==="setup"){me=x;ss.set("r6_u",x.id);return home()}toast("Đã thêm "+n+".");return gate("acc")}
+  const t=A.users.find(x=>x.id===(k==="mypw"?me.id:gp));if(!t)return er("Tài khoản này đã bị xóa.");Object.assign(t,c);if(saveA()){me=A.users.find(x=>x.id===me.id);toast("Đã đổi mật khẩu.");gate("acc")}
+ }catch(x){er("Có lỗi khi xử lý. Hãy thử lại.")}finally{btn.disabled=false}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b||!me&&b.dataset.g!=="out")return;const g=b.dataset.g,id=b.dataset.p;
+ if(g==="out"){if(closeProj(true))logout()}
+ else if(g==="list"){if(closeProj(true))home()}
+ else if(g==="new")gate("proj");else if(g==="edit")gate("proj",id);else if(g==="open")openProj(id);else if(g==="acc")gate("acc");
+ else if(g==="reset"&&admin())gate("acc",id);
+ else if(g==="udel"&&admin()){const u=A.users.find(x=>x.id===id);if(u&&confirm(`Xóa tài khoản ${u.name}? Các bản ghi người này đã nhập vẫn được giữ.`)){A=loadA();A.users=A.users.filter(x=>x.id!==id);saveA();gate("acc")}}
+ else if(g==="pdel"&&admin()){const x=A.projects.find(p=>p.id===id),xx=load(pkey(id)),n=xx.logs.length;if(x&&confirm(`Xóa dự án "${x.name}" cùng ${n} bản ghi nhật ký, ${xx.inc.length} sự cố, ${xx.oil.length} BBTN và các file đính kèm? Không thể hoàn tác. Hãy mở dự án và sao lưu trước nếu cần giữ.`)){A=loadA();A.projects=A.projects.filter(p=>p.id!==id);A.moved=true;if(saveA()){localStorage.removeItem(pkey(id));dropProj(id);toast("Đã xóa dự án.");home()}}}
+});
+
+$("#dd").value=dstr(new Date());
+tab("so");draw();info("");faults();setInterval(tick,5000);
+me=A.users.find(u=>u.id===ss.get("r6_u"))||null;
+if(!me)logout();else if(A.projects.some(p=>p.id===ss.get("r6_p")))openProj(ss.get("r6_p"));else home();
+</script>
+</body>
+</html>
